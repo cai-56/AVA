@@ -1,0 +1,82 @@
+name: Paper citation audit
+run-name: "AVA | PR 1142 | case 6df760d"
+
+on:
+  push:
+    branches: [checks/paper-citation-audit]
+
+permissions:
+  contents: read
+
+env:
+  SOURCE_SHA: 6df760d5b3d17cdc3c7f0f23b2d99d80dd643a30
+  CASE_DIR: examples/industry-cases/paper-citation-audit
+
+jobs:
+  check:
+    if: github.repository == 'cai-56/AVA'
+    name: AVA ${{ matrix.ava }} / Linux
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        ava: ['4.0.2', '4.0.5', '4.0.6', '4.0.7']
+    steps:
+      - name: Get the independent checks and public report
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: audit-checks
+          path: checks
+      - name: Get the exact submitted case
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+          sparse-checkout: ${{ env.CASE_DIR }}
+          path: submitted
+      - name: Verify the revision and isolate the public files
+        shell: bash
+        run: |
+          test "$(git -C submitted rev-parse HEAD)" = "$SOURCE_SHA"
+          git -C submitted log -1 --format='%H %s'
+          cp -R "submitted/$CASE_DIR" sample
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Install AVA and the document parsers
+        env:
+          VERSION: ${{ matrix.ava }}
+        run: |
+          npm install --no-fund --no-audit --prefix runtime --no-save --package-lock=false "@antv/ava@$VERSION"
+          test "$(node -p "require('./runtime/node_modules/@antv/ava/package.json').version")" = "$VERSION"
+          echo "AVA_CLI=$GITHUB_WORKSPACE/runtime/node_modules/@antv/ava/lib/cli/index.js" >> "$GITHUB_ENV"
+          python -m pip install -r sample/evidence/requirements.txt
+      - name: Test evidence retrieval and table selection
+        working-directory: sample
+        run: python -m unittest -v test_arxiv_tables test_evidence_retrieval
+      - name: Run AVA on the bundled cases and boundary tests
+        working-directory: sample
+        run: |
+          set -o pipefail
+          node verify.mjs --ava-cli "$AVA_CLI" | tee "$RUNNER_TEMP/ava.log"
+          test "$(grep -c '^AVA verified ' "$RUNNER_TEMP/ava.log")" = 10
+      - name: Regenerate the interactive example and compare every byte
+        working-directory: sample
+        run: |
+          node agent-benchmark/build-demo.mjs --ava-cli "$AVA_CLI" --out "$RUNNER_TEMP/demo.html"
+          cmp agent-benchmark/demo.html "$RUNNER_TEMP/demo.html"
+          sha256sum agent-benchmark/{sample.csv,demo.html}
+      - name: Change each of the 14 quotations and reproduce the public report
+        working-directory: sample
+        run: |
+          python ../checks/audit-checks/check_claim.py --revision "$SOURCE_SHA" \
+            --ava-cli "$AVA_CLI" --out "$RUNNER_TEMP/report.md"
+          diff -u ../checks/audit-checks/README.md "$RUNNER_TEMP/report.md"
+          sed "s|(check_claim.py)|(https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/audit-checks/check_claim.py)|g" \
+            "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
