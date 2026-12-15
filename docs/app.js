@@ -18,11 +18,16 @@ let draft = '12', unit = 'pct';
 
 function readSelection() {
   const [section, mode, row, state] = location.hash.slice(1).split('/');
-  view = views.includes(section) ? section : 'compare';
+  const missing = section === 'missing';
+  view = missing ? 'timeline' : views.includes(section) ? section : 'compare';
   task = tasks.find(name => name.replace(' ', '-') === row) || 'All';
-  second = view === 'timeline' ? mode === 'latest' : mode === 'avg';
+  second = view === 'timeline' ? missing || mode === 'latest' : mode === 'avg';
   altered = state !== 'clean';
   render();
+  if (missing) {
+    id('doiReview').open = true;
+    requestAnimationFrame(() => id('doiReview').scrollIntoView({block:'start'}));
+  }
   if (state === 'mean' && !id('aggregate').hidden) {
     id('aggregate').open = true;
     requestAnimationFrame(() => id('aggregate').scrollIntoView({block:'center'}));
@@ -192,10 +197,35 @@ function misquote(mode) {
   id('sourceNote').innerHTML = '回放 14 次独立测试 · ' + link(source + '/queries/07-agent-baseline-source.sql', '来源查询') + ' · ' + link(source + '/queries/08-agent-baseline-comparison.sql', '差值查询');
 }
 
+function showIdentifiers() {
+  const {original, supplemented, markers, doi, reference} = audit.identifiers;
+  id('shortlist').textContent = `${original.missing} 条缺 DOI，${original.located} 条能定位到正文`;
+  id('whyThis').textContent = `在原始样本中，能定位的 ${original.located} 条书目对应 ${original.markers} 处正文标记。按标记次数降序，${reference} 排在第一位，正文引用了 ${markers} 次。其余 ${original.missing - original.located} 条未定位到的书目还要人工检查。`;
+  id('matchedDoi').textContent = doi;
+  id('doiSources').innerHTML = 'AVA 查询 · ' + link(source + '/queries/01-doi-coverage.sql', '覆盖统计') + ' · ' +
+    link(source + '/queries/03-missing-identifiers.sql', '待补清单') + ' · ' + link(source + '/data/references.csv', '原始书目');
+  const button = id('supply');
+  function show(applied) {
+    const data = applied ? supplemented : original;
+    button.setAttribute('aria-pressed', String(applied));
+    button.textContent = applied ? '还原书目' : '在副本中补入 DOI';
+    const numbers = [
+      ['可用 DOI 的书目', 'usable'], ['去重后的 DOI', 'distinct'], ['缺 DOI 的书目', 'missing'],
+      ['其中能定位到正文', 'located'], ['对应正文标记', 'markers']
+    ];
+    id('doiCounts').innerHTML = `<h3>${applied ? '补录后' : '原始样本'} · 共 ${audit.coverage.reference_rows} 条书目</h3>
+      <dl>${numbers.map(([label, key]) => `<div><dt>${label}</dt><dd>${applied ? `<span>${original[key]} → </span>` : ''}${data[key]}</dd></div>`).join('')}</dl>
+      <p>${applied ? `补回 1 个 DOI，待补清单少了 1 条书目，涉及 ${markers} 处正文标记。` : '缺少 DOI 字段的文献，也可能已经有 DOI。先查原文，再决定是否补录。'}</p>`;
+  }
+  button.onclick = () => show(button.getAttribute('aria-pressed') !== 'true');
+  show(button.getAttribute('aria-pressed') === 'true');
+}
+
 function timeline() {
   const {notice, coverage, paper} = audit;
   id('headline').innerHTML = '换个日期，结论会变吗？';
-  id('lead').textContent = `三篇论文的 ${coverage.reference_rows} 条书目中，${coverage.body_located_rows} 条能定位到正文。固定 2019 年论文的第 10 条书目，回看两个核查日能查到的公告。`;
+  id('lead').innerHTML = `三篇论文的 ${coverage.reference_rows} 条书目中，${coverage.body_located_rows} 条能定位到正文。回看 2019 年论文第 10 条书目的公告，或<a href="#missing">试补一条缺失的 DOI</a>。`;
+  showIdentifiers();
   id('chartTitle').textContent = '期刊公告时间线';
   id('legend').textContent = '切换核查日，比较同一 DOI 的公告状态。';
   const date = second ? notice.after_date : notice.before_date;
@@ -238,6 +268,8 @@ function render() {
   id('rows').hidden = dated;
   id('history').hidden = !dated;
   id('jump').hidden = view !== 'compare';
+  id('doiReview').hidden = !dated;
+  if (!dated) id('doiReview').open = false;
   id('aggregate').hidden = view !== 'compare' || task !== 'All';
   if (id('aggregate').hidden) id('aggregate').open = false;
   if (!dated) drawRows(mode);

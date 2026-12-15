@@ -91,10 +91,23 @@ h2 {font-size:18px;letter-spacing:-.02em}
 #verdict {font-size:14px;margin-top:13px;min-height:3.34em}
 #verdict b {color:#ffda99;margin-right:.65em}
 #verdict[data-kind="match"] b {color:var(--mint)}
-#aggregate {background:#eaf3ee;border-radius:12px;padding:0 20px}
-#aggregate summary {color:#154c43;line-height:1.7;padding:13px 0}
-#contrast {margin-left:.5em;font-size:14px;color:var(--green);display:inline-block}
-#aggregate[open] {padding-bottom:15px}
+#aggregate,#doiReview {background:#eaf3ee;border:0;border-radius:12px;padding:0 20px;scroll-margin-top:14px}
+#aggregate summary,#doiReview summary {color:#154c43;line-height:1.7;padding:13px 0}
+#contrast,#shortlist {margin-left:.5em;font-size:14px;color:var(--green);display:inline-block}
+#aggregate[open],#doiReview[open] {padding-bottom:15px}
+.doiSplit {display:grid;grid-template-columns:minmax(0,1.54fr) minmax(290px,1fr);gap:26px;align-items:start;margin-top:5px}
+.doiSplit p,#doiReview>p {color:#375452;overflow-wrap:anywhere}
+.doiSplit h2 {font-size:17px}
+#matchedDoi {font-weight:600;color:var(--ink)}
+#supply {margin-top:10px;background:var(--green);color:white;font-size:14px;padding:10px 15px;font-weight:600}
+#supply:hover {background:#094a43}
+#doiCounts {padding:16px 20px;border-radius:12px;background:white}
+#doiCounts h3 {font-size:15px}
+#doiCounts dl {margin:8px 0 0}
+#doiCounts dl div {display:flex;justify-content:space-between;align-items:center;font-size:14px;border-top:1px solid var(--line);padding:6px 0}
+#doiCounts dd {font-weight:650;color:var(--green);font-size:17px;margin:0}
+#doiCounts dd span {font-weight:400;color:var(--sub)}
+#doiSources svg {height:15px;width:15px;margin-left:2px}
 #aggregate p {color:#385754;max-width:74ch}
 #difference table {border-collapse:collapse;font-size:15px;width:100%;max-width:665px;text-align:right}
 #difference caption {text-align:left;color:var(--sub);font-size:14px;padding-bottom:7px}
@@ -156,6 +169,7 @@ footer a:hover,#next:hover {text-decoration:underline}
  .intro {padding:24px 0 18px}
  .split {grid-template-columns:100%;gap:12px}
  #jump {display:inline-block}
+ .doiSplit {grid-template-columns:1fr;gap:15px}
  .detail .big {margin:7px 0 0;font-size:42px}
  .detail .status {font-size:28px}
  .detail .metric {margin:10px 0;padding:8px 0}
@@ -189,9 +203,10 @@ footer a:hover,#next:hover {text-decoration:underline}
  .dot::before {width:6px;height:6px;margin-right:3px}
  #hint {margin-top:9px;font-size:12px}
  .detail {padding:18px}
- #aggregate {padding-inline:13px}
- #aggregate summary {font-size:14px}
- #contrast {display:block;margin-left:1.15em}
+ #aggregate,#doiReview {padding-inline:13px}
+ #aggregate summary,#doiReview summary {font-size:14px}
+ #contrast,#shortlist {display:block;margin-left:1.15em}
+ #doiCounts {padding:12px}
  #difference table {font-size:13px}
  #difference th,#difference td {padding-inline:4px}
  .draft-line input,.draft-line select,#useResult {min-height:42px}

@@ -33,6 +33,25 @@ const audit = {
     "unique_dois": 74,
     "usable_doi_rows": 76
   },
+  "identifiers": {
+    "doi": "10.1186/2044-7248-2-21",
+    "markers": 8,
+    "original": {
+      "distinct": 74,
+      "located": 51,
+      "markers": 81,
+      "missing": 58,
+      "usable": 76
+    },
+    "reference": "pone.0288956.ref008",
+    "supplemented": {
+      "distinct": 75,
+      "located": 50,
+      "markers": 73,
+      "missing": 57,
+      "usable": 77
+    }
+  },
   "notice": {
     "affected_lists": 1,
     "after_date": "2026-12-02",

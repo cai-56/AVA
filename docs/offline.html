@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="把稿件中的增幅与论文原表对照，区分百分比和百分点，复算总成绩与六项平均的差别，再查转载数值和期刊公告。">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-z//NSEm+Of3bSk74apqCWM/LbmUQr9fMA+fa0g8Dr5U='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; object-src 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p5GUDLzI4wJGtvLQwfHN2L3+0SSZl1EuY+I//m/FfOw='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; object-src 'none'; form-action 'none'">
   <title>投稿前的论文引用核查 · AVA 案例</title>
   <link rel="icon" href="data:,">
   <style>:root {
@@ -101,10 +101,23 @@ h2 {font-size:18px;letter-spacing:-.02em}
 #verdict {font-size:14px;margin-top:13px;min-height:3.34em}
 #verdict b {color:#ffda99;margin-right:.65em}
 #verdict[data-kind="match"] b {color:var(--mint)}
-#aggregate {background:#eaf3ee;border-radius:12px;padding:0 20px}
-#aggregate summary {color:#154c43;line-height:1.7;padding:13px 0}
-#contrast {margin-left:.5em;font-size:14px;color:var(--green);display:inline-block}
-#aggregate[open] {padding-bottom:15px}
+#aggregate,#doiReview {background:#eaf3ee;border:0;border-radius:12px;padding:0 20px;scroll-margin-top:14px}
+#aggregate summary,#doiReview summary {color:#154c43;line-height:1.7;padding:13px 0}
+#contrast,#shortlist {margin-left:.5em;font-size:14px;color:var(--green);display:inline-block}
+#aggregate[open],#doiReview[open] {padding-bottom:15px}
+.doiSplit {display:grid;grid-template-columns:minmax(0,1.54fr) minmax(290px,1fr);gap:26px;align-items:start;margin-top:5px}
+.doiSplit p,#doiReview>p {color:#375452;overflow-wrap:anywhere}
+.doiSplit h2 {font-size:17px}
+#matchedDoi {font-weight:600;color:var(--ink)}
+#supply {margin-top:10px;background:var(--green);color:white;font-size:14px;padding:10px 15px;font-weight:600}
+#supply:hover {background:#094a43}
+#doiCounts {padding:16px 20px;border-radius:12px;background:white}
+#doiCounts h3 {font-size:15px}
+#doiCounts dl {margin:8px 0 0}
+#doiCounts dl div {display:flex;justify-content:space-between;align-items:center;font-size:14px;border-top:1px solid var(--line);padding:6px 0}
+#doiCounts dd {font-weight:650;color:var(--green);font-size:17px;margin:0}
+#doiCounts dd span {font-weight:400;color:var(--sub)}
+#doiSources svg {height:15px;width:15px;margin-left:2px}
 #aggregate p {color:#385754;max-width:74ch}
 #difference table {border-collapse:collapse;font-size:15px;width:100%;max-width:665px;text-align:right}
 #difference caption {text-align:left;color:var(--sub);font-size:14px;padding-bottom:7px}
@@ -166,6 +179,7 @@ footer a:hover,#next:hover {text-decoration:underline}
  .intro {padding:24px 0 18px}
  .split {grid-template-columns:100%;gap:12px}
  #jump {display:inline-block}
+ .doiSplit {grid-template-columns:1fr;gap:15px}
  .detail .big {margin:7px 0 0;font-size:42px}
  .detail .status {font-size:28px}
  .detail .metric {margin:10px 0;padding:8px 0}
@@ -199,9 +213,10 @@ footer a:hover,#next:hover {text-decoration:underline}
  .dot::before {width:6px;height:6px;margin-right:3px}
  #hint {margin-top:9px;font-size:12px}
  .detail {padding:18px}
- #aggregate {padding-inline:13px}
- #aggregate summary {font-size:14px}
- #contrast {display:block;margin-left:1.15em}
+ #aggregate,#doiReview {padding-inline:13px}
+ #aggregate summary,#doiReview summary {font-size:14px}
+ #contrast,#shortlist {display:block;margin-left:1.15em}
+ #doiCounts {padding:12px}
  #difference table {font-size:13px}
  #difference th,#difference td {padding-inline:4px}
  .draft-line input,.draft-line select,#useResult {min-height:42px}
@@ -289,6 +304,21 @@ footer a:hover,#next:hover {text-decoration:underline}
       <div id="difference"></div>
       <p>All 是论文单列的总成绩。给每类任务相同权重，回答的是“平均每类相差多少”。只凭表中取整后的百分数，无法确定原始权重或还原每次试验。引用总成绩时请直接读 All 列。</p>
       <p>独立复算时，先把六个分项的差值相加，再除以 6，最后保留两位小数。AVA 对同一份 CSV 执行<a href="data:text/plain;base64,LS0gQVZBIHNvdXJjZTogYWdlbnQtYmVuY2htYXJrL3NhbXBsZS5jc3YsIER1Y2tEQiBlbmdpbmUuCi0tIEdpdmUgZWFjaCB0YXNrIG9uZSB2b3RlLiBLZWVwIHRoZSBwdWJsaXNoZWQgQWxsIGNvbHVtbiBzZXBhcmF0ZS4KV0lUSCBtZXRob2RzKHN0YXQsIGV4cGVyaW1lbnQsIGJhc2VsaW5lKSBBUyAoCiAgVkFMVUVTICgnYmVzdCcsICdMVEMgKGJlc3Qgb2YgMyknLCAnUmVBY3QtVHVuaW5nIChiZXN0IG9mIDMpJyksCiAgICAgICAgICgnYXZnJywgJ0xUQyAoYXZnKScsICdSZUFjdC1UdW5pbmcgKGF2ZyknKQopLCBwYWlycyBBUyAoCiAgU0VMRUNUIHN0YXQsIHRhc2ssCiAgICBtYXgoc3VjY2Vzc19wY3QpIEZJTFRFUiAoV0hFUkUgcm93X2xhYmVsID0gZXhwZXJpbWVudCkgQVMgbHRjLAogICAgbWF4KHN1Y2Nlc3NfcGN0KSBGSUxURVIgKFdIRVJFIHJvd19sYWJlbCA9IGJhc2VsaW5lKSBBUyB0dW5pbmcKICBGUk9NIG1ldGhvZHMgSk9JTiBkYXRhIE9OIHJvd19sYWJlbCBJTiAoZXhwZXJpbWVudCwgYmFzZWxpbmUpCiAgV0hFUkUgcGFwZXIgPSAnd2FuZycgQU5EIHRhc2sgSU4gKCdBbGwnLCAnUGljaycsICdDbGVhbicsICdIZWF0JywgJ0Nvb2wnLCAnTG9vaycsICdQaWNrIDInKQogIEdST1VQIEJZIHN0YXQsIHRhc2sKICBIQVZJTkcgY291bnQoKikgPSAyIEFORCBjb3VudChESVNUSU5DVCByb3dfbGFiZWwpID0gMgogICAgIEFORCBjb3VudCgqKSBGSUxURVIgKFdIRVJFIHN1Y2Nlc3NfcGN0IEJFVFdFRU4gMCBBTkQgMTAwKSA9IDIKKQpTRUxFQ1Qgc3RhdCwKICBtYXgobHRjKSBGSUxURVIgKFdIRVJFIHRhc2sgPSAnQWxsJykgQVMgcmVwb3J0ZWRfbHRjLAogIG1heCh0dW5pbmcpIEZJTFRFUiAoV0hFUkUgdGFzayA9ICdBbGwnKSBBUyByZXBvcnRlZF90dW5pbmcsCiAgbWF4KGx0YyAtIHR1bmluZykgRklMVEVSIChXSEVSRSB0YXNrID0gJ0FsbCcpIEFTIHJlcG9ydGVkX2dhcF9wcCwKICBjb3VudCgqKSBGSUxURVIgKFdIRVJFIHRhc2sgPD4gJ0FsbCcpIEFTIHRhc2tzLAogIHJvdW5kKGF2ZyhsdGMpIEZJTFRFUiAoV0hFUkUgdGFzayA8PiAnQWxsJyksIDIpIEFTIGVxdWFsX2x0YywKICByb3VuZChhdmcodHVuaW5nKSBGSUxURVIgKFdIRVJFIHRhc2sgPD4gJ0FsbCcpLCAyKSBBUyBlcXVhbF90dW5pbmcsCiAgcm91bmQoYXZnKGx0YyAtIHR1bmluZykgRklMVEVSIChXSEVSRSB0YXNrIDw+ICdBbGwnKSwgMikgQVMgZXF1YWxfZ2FwX3BwCkZST00gcGFpcnMKR1JPVVAgQlkgc3RhdAotLSBXaXRoaG9sZCBhIGNvbXBhcmlzb24gd2hlbiBhIHJlcXVpcmVkIHBhaXIgaXMgbWlzc2luZyBvciBpbnZhbGlkLgpIQVZJTkcgY291bnQoKikgPSA3Ck9SREVSIEJZIHN0YXQ7Cg==" download="aggregate.sql">补充查询</a>，用 Python 分别加总两行再相减核对。<button id="howTo">查看运行步骤</button></p>
+    </details>
+    <details id="doiReview" hidden>
+      <summary>书目缺 DOI，先查哪一条？ <span id="shortlist"></span></summary>
+      <div class="doiSplit">
+        <div>
+          <h2>从正文引用次数最多的一条查起</h2>
+          <p id="whyThis"></p>
+          <p>打开 Tal 等人 2023 年论文的<a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0288956#pone.0288956.ref008">第 8 条书目</a>。Harrar 和 Spence 的 <i>The taste of cutlery</i> 发表在 2013 年的 <i>Flavour</i>。逐项核对题名、作者、期刊和年份后，<a href="https://link.springer.com/article/10.1186/2044-7248-2-21">出版页</a>和 <a href="https://api.crossref.org/works/10.1186/2044-7248-2-21">Crossref</a> 指向同一 DOI。</p>
+          <p><code id="matchedDoi"></code></p>
+          <button id="supply" aria-pressed="false" aria-controls="doiCounts"></button>
+        </div>
+        <div id="doiCounts" aria-live="polite" aria-atomic="true"></div>
+      </div>
+      <p>这里比较同一份书目补录前后的结果，与上方的核查日期无关。补录只改临时副本，随包的两条公告没有新增匹配。仍要回原刊查公告和引用上下文。</p>
+      <p id="doiSources"></p>
     </details>
     <div class="more">
       <span id="sourceNote"></span>
@@ -383,6 +413,25 @@ SOFTWARE.
     "reference_rows": 134,
     "unique_dois": 74,
     "usable_doi_rows": 76
+  },
+  "identifiers": {
+    "doi": "10.1186/2044-7248-2-21",
+    "markers": 8,
+    "original": {
+      "distinct": 74,
+      "located": 51,
+      "markers": 81,
+      "missing": 58,
+      "usable": 76
+    },
+    "reference": "pone.0288956.ref008",
+    "supplemented": {
+      "distinct": 75,
+      "located": 50,
+      "markers": 73,
+      "missing": 57,
+      "usable": 77
+    }
   },
   "notice": {
     "affected_lists": 1,
@@ -1054,11 +1103,16 @@ let draft = '12', unit = 'pct';
 
 function readSelection() {
   const [section, mode, row, state] = location.hash.slice(1).split('/');
-  view = views.includes(section) ? section : 'compare';
+  const missing = section === 'missing';
+  view = missing ? 'timeline' : views.includes(section) ? section : 'compare';
   task = tasks.find(name => name.replace(' ', '-') === row) || 'All';
-  second = view === 'timeline' ? mode === 'latest' : mode === 'avg';
+  second = view === 'timeline' ? missing || mode === 'latest' : mode === 'avg';
   altered = state !== 'clean';
   render();
+  if (missing) {
+    id('doiReview').open = true;
+    requestAnimationFrame(() => id('doiReview').scrollIntoView({block:'start'}));
+  }
   if (state === 'mean' && !id('aggregate').hidden) {
     id('aggregate').open = true;
     requestAnimationFrame(() => id('aggregate').scrollIntoView({block:'center'}));
@@ -1228,10 +1282,35 @@ function misquote(mode) {
   id('sourceNote').innerHTML = '回放 14 次独立测试 · ' + link(source + '/queries/07-agent-baseline-source.sql', '来源查询') + ' · ' + link(source + '/queries/08-agent-baseline-comparison.sql', '差值查询');
 }
 
+function showIdentifiers() {
+  const {original, supplemented, markers, doi, reference} = audit.identifiers;
+  id('shortlist').textContent = `${original.missing} 条缺 DOI，${original.located} 条能定位到正文`;
+  id('whyThis').textContent = `在原始样本中，能定位的 ${original.located} 条书目对应 ${original.markers} 处正文标记。按标记次数降序，${reference} 排在第一位，正文引用了 ${markers} 次。其余 ${original.missing - original.located} 条未定位到的书目还要人工检查。`;
+  id('matchedDoi').textContent = doi;
+  id('doiSources').innerHTML = 'AVA 查询 · ' + link(source + '/queries/01-doi-coverage.sql', '覆盖统计') + ' · ' +
+    link(source + '/queries/03-missing-identifiers.sql', '待补清单') + ' · ' + link(source + '/data/references.csv', '原始书目');
+  const button = id('supply');
+  function show(applied) {
+    const data = applied ? supplemented : original;
+    button.setAttribute('aria-pressed', String(applied));
+    button.textContent = applied ? '还原书目' : '在副本中补入 DOI';
+    const numbers = [
+      ['可用 DOI 的书目', 'usable'], ['去重后的 DOI', 'distinct'], ['缺 DOI 的书目', 'missing'],
+      ['其中能定位到正文', 'located'], ['对应正文标记', 'markers']
+    ];
+    id('doiCounts').innerHTML = `<h3>${applied ? '补录后' : '原始样本'} · 共 ${audit.coverage.reference_rows} 条书目</h3>
+      <dl>${numbers.map(([label, key]) => `<div><dt>${label}</dt><dd>${applied ? `<span>${original[key]} → </span>` : ''}${data[key]}</dd></div>`).join('')}</dl>
+      <p>${applied ? `补回 1 个 DOI，待补清单少了 1 条书目，涉及 ${markers} 处正文标记。` : '缺少 DOI 字段的文献，也可能已经有 DOI。先查原文，再决定是否补录。'}</p>`;
+  }
+  button.onclick = () => show(button.getAttribute('aria-pressed') !== 'true');
+  show(button.getAttribute('aria-pressed') === 'true');
+}
+
 function timeline() {
   const {notice, coverage, paper} = audit;
   id('headline').innerHTML = '换个日期，结论会变吗？';
-  id('lead').textContent = `三篇论文的 ${coverage.reference_rows} 条书目中，${coverage.body_located_rows} 条能定位到正文。固定 2019 年论文的第 10 条书目，回看两个核查日能查到的公告。`;
+  id('lead').innerHTML = `三篇论文的 ${coverage.reference_rows} 条书目中，${coverage.body_located_rows} 条能定位到正文。回看 2019 年论文第 10 条书目的公告，或<a href="#missing">试补一条缺失的 DOI</a>。`;
+  showIdentifiers();
   id('chartTitle').textContent = '期刊公告时间线';
   id('legend').textContent = '切换核查日，比较同一 DOI 的公告状态。';
   const date = second ? notice.after_date : notice.before_date;
@@ -1274,6 +1353,8 @@ function render() {
   id('rows').hidden = dated;
   id('history').hidden = !dated;
   id('jump').hidden = view !== 'compare';
+  id('doiReview').hidden = !dated;
+  if (!dated) id('doiReview').open = false;
   id('aggregate').hidden = view !== 'compare' || task !== 'All';
   if (id('aggregate').hidden) id('aggregate').open = false;
   if (!dated) drawRows(mode);

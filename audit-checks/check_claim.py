@@ -130,18 +130,72 @@ def check_aggregation(cli, sample, cells):
     return {row["stat"]: row for row in results}
 
 
-def write_replays(cli, revision, rows, aggregation, destination):
-    with tempfile.TemporaryDirectory() as tmp:
-        sample = Path(tmp) / "review.csv"
-        subprocess.run(["node", "prepare.mjs", "data/references.csv", "data/notices.csv", sample,
+def review_identifiers(cli):
+    """Check the frozen lists, then enrich just the most-cited unlinked entry in a copy."""
+    references = Path("data/references.csv")
+    with references.open(encoding="utf-8", newline="") as stream:
+        records = list(csv.DictReader(stream))
+    keys = ("list_id", "reference_id")
+    original = indexed(records, *keys)
+    counts = {key: int(row["body_xref_count"]) for key, row in original.items() if not row["doi"]}
+    target = max(counts, key=counts.get)
+    require(target == ("serving-dishes-2023", "pone.0288956.ref008") and counts[target] == 8,
+            "Review the target against the PLOS bibliography before assigning a DOI")
+    # PLOS ref 8, Harrar and Spence (2013). Both publisher and Crossref corroborate
+    # the title, authors, journal, year and DOI. This is a manual match, not a guess by AVA.
+    doi = "10.1186/2044-7248-2-21"
+    require(all(row["doi"].lower() != doi for row in records), "DOI already present")
+    names = ("01-doi-coverage", "02-review-timeline", "03-missing-identifiers")
+
+    def compare(path, review):
+        subprocess.run(["node", "prepare.mjs", path, "data/notices.csv", review,
                         "--before", "2018-05-01", "--as-of", "2026-12-02"], check=True)
-        coverage, notices = query(cli, sample, ("01-doi-coverage", "02-review-timeline"))
+        return query(cli, review, names)
+
+    with tempfile.TemporaryDirectory() as tmp:
+        coverage, notices, missing = compare(references, Path(tmp) / "before.csv")
+        edited = Path(tmp) / "supplemented.csv"
+        with edited.open("w", encoding="utf-8", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=list(records[0]), lineterminator="\n")
+            writer.writeheader()
+            for key, row in original.items():
+                writer.writerow(dict(row, doi=doi) if key == target else row)
+        revised, revised_notices, pending = compare(edited, Path(tmp) / "after.csv")
     expected = json.loads(Path("expected-results.json").read_text(encoding="utf-8"))
     require(notices == expected["notice_replay"] and len(notices) == 1, "Unexpected notice history")
-    require(coverage == expected["published_lists"]["01-doi-coverage"], "Unexpected reference counts")
+    require(revised_notices == notices, "Existing notice history changed")
+    for result, name in zip((coverage, missing), (names[0], names[2])):
+        require(result == expected["published_lists"][name], f"Unexpected {name}")
+    before = indexed(missing, *keys)
+    after = indexed(pending, *keys)
+    require(before.keys() == counts.keys(), "Unmatched missing DOI records")
+    require(after == {k: v for k, v in before.items() if k != target}, "Unexpected missing DOI changes")
+    corrected = []
+    for row in coverage:
+        delta = int(row["list_id"] in (None, target[0]))
+        corrected.append(dict(row, usable_doi_rows=row["usable_doi_rows"]+delta,
+                              unique_dois=row["unique_dois"]+delta, missing_doi_rows=row["missing_doi_rows"]-delta))
+    require(revised == corrected, "More than one DOI changed")
+
+    def summarize(summary, missing_rows):
+        all_lists = next(row for row in summary if row["list_id"] is None)
+        located = sum(counts[key] > 0 for key in missing_rows)
+        require(located == sum(bool(row["body_locations"]) for row in missing_rows.values()), "Location mismatch")
+        return dict(usable=all_lists["usable_doi_rows"], distinct=all_lists["unique_dois"],
+                    missing=len(missing_rows), located=located, markers=sum(counts[key] for key in missing_rows))
+
+    experiment = dict(doi=doi, reference=target[1], markers=counts[target],
+                      original=summarize(coverage, before), supplemented=summarize(revised, after))
+    print("Verified DOI recovery", json.dumps(experiment, sort_keys=True))
+    return coverage, notices, experiment
+
+
+def write_replays(cli, revision, rows, aggregation, destination):
+    coverage, notices, experiment = review_identifiers(cli)
     event = notices[0]
     links = json.loads(Path("data/reading-links.json").read_text(encoding="utf-8"))
     result = {"revision": revision, "tasks": rows, "aggregation": aggregation, "notice": event,
+              "identifiers": experiment,
               "coverage": next(row for row in coverage if row["list_id"] is None),
               "paper": links[event["list_id"]][event["doi"]]}
     def number(value):
@@ -227,10 +281,16 @@ def report(revision, cells, comparisons, changes):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--ava-cli", type=Path, required=True)
-    parser.add_argument("--revision", required=True)
-    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--revision")
+    parser.add_argument("--out", type=Path)
+    parser.add_argument("--doi-only", action="store_true", help="Compare frozen and enriched reference lists only")
     parser.add_argument("--web-data", type=Path, help="Write verified query outputs for the web demo")
     args = parser.parse_args()
+    if args.doi_only:
+        review_identifiers(args.ava_cli)
+        return
+    if not args.revision or not args.out:
+        parser.error("--revision and --out are required for the full report")
     sample = Path("agent-benchmark/sample.csv")
     with sample.open(encoding="utf-8", newline="") as stream:
         cells = indexed(list(csv.DictReader(stream)), "paper", "row_label", "task")

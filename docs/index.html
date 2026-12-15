@@ -8,10 +8,10 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; object-src 'none'; form-action 'none'">
   <title>投稿前的论文引用核查 · AVA 案例</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./style.css?v=2">
-  <script defer src="./records.js?v=2"></script>
+  <link rel="stylesheet" href="./style.css?v=3">
+  <script defer src="./records.js?v=3"></script>
   <script defer src="./claim.js?v=2"></script>
-  <script defer src="./app.js?v=2"></script>
+  <script defer src="./app.js?v=3"></script>
 </head>
 <body>
 <svg aria-hidden="true" style="display:none" xmlns="http://www.w3.org/2000/svg">
@@ -78,6 +78,21 @@
       <div id="difference"></div>
       <p>All 是论文单列的总成绩。给每类任务相同权重，回答的是“平均每类相差多少”。只凭表中取整后的百分数，无法确定原始权重或还原每次试验。引用总成绩时请直接读 All 列。</p>
       <p>独立复算时，先把六个分项的差值相加，再除以 6，最后保留两位小数。AVA 对同一份 CSV 执行<a href="./aggregate.sql" download>补充查询</a>，用 Python 分别加总两行再相减核对。<button id="howTo">查看运行步骤</button></p>
+    </details>
+    <details id="doiReview" hidden>
+      <summary>书目缺 DOI，先查哪一条？ <span id="shortlist"></span></summary>
+      <div class="doiSplit">
+        <div>
+          <h2>从正文引用次数最多的一条查起</h2>
+          <p id="whyThis"></p>
+          <p>打开 Tal 等人 2023 年论文的<a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0288956#pone.0288956.ref008">第 8 条书目</a>。Harrar 和 Spence 的 <i>The taste of cutlery</i> 发表在 2013 年的 <i>Flavour</i>。逐项核对题名、作者、期刊和年份后，<a href="https://link.springer.com/article/10.1186/2044-7248-2-21">出版页</a>和 <a href="https://api.crossref.org/works/10.1186/2044-7248-2-21">Crossref</a> 指向同一 DOI。</p>
+          <p><code id="matchedDoi"></code></p>
+          <button id="supply" aria-pressed="false" aria-controls="doiCounts"></button>
+        </div>
+        <div id="doiCounts" aria-live="polite" aria-atomic="true"></div>
+      </div>
+      <p>这里比较同一份书目补录前后的结果，与上方的核查日期无关。补录只改临时副本，随包的两条公告没有新增匹配。仍要回原刊查公告和引用上下文。</p>
+      <p id="doiSources"></p>
     </details>
     <div class="more">
       <span id="sourceNote"></span>
