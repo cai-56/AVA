@@ -22,7 +22,7 @@ def require(ok, reason):
         raise ValueError(reason)
 
 
-def query(cli, sample):
+def query(cli, sample, names=(SOURCE, COMPARE)):
     def run(*args):
         result = subprocess.run(["node", cli, *args], stdout=subprocess.PIPE, check=True, timeout=90)
         return json.loads(result.stdout, parse_float=Decimal)
@@ -30,7 +30,7 @@ def query(cli, sample):
     dataset = run("source", sample, "--engine", "duckdb")["datasetId"]
     try:
         return tuple(run("query", dataset, "--dsl", f"@queries/{name}.sql")["data"]
-                     for name in (SOURCE, COMPARE))
+                     for name in names)
     finally:
         subprocess.run(["node", cli, "dispose", dataset], stdout=subprocess.DEVNULL,
                        check=True, timeout=60)
@@ -69,7 +69,7 @@ def check_clean(cells, pairs, comparisons):
                 require(row[f"{gap}_relative_pct"] == relative, f"{task} / {gap}: wrong denominator")
 
 
-def check_misquotes(cli, cells, pairs, comparisons):
+def check_misquotes(cli, cells, pairs, comparisons, replays=None):
     # Every run starts with the clean sample. Only the cited copy changes.
     changes = []
     with tempfile.TemporaryDirectory() as tmp:
@@ -93,10 +93,39 @@ def check_misquotes(cli, cells, pairs, comparisons):
                 expected = comparisons.copy()
                 expected[task,] = dict(comparisons[task,], status="needs_review", **dict.fromkeys(affected))
                 # Compare every output field, including unrelated tasks and both fine-tuned controls.
-                require(indexed(scores, "task") == expected, f"Unexpected effect of {cell}")
+                actual = indexed(scores, "task")
+                require(actual == expected, f"Unexpected effect of {cell}")
+                if replays is not None:
+                    changed = next(row for row in sources if row["status"] == "changed")
+                    replays[task]["faults"]["best" if label == BEST else "avg"] = {
+                        "quote": changed["quoted_pct"], "source": changed["source_pct"],
+                        "status": changed["status"], "values": actual[task,],
+                    }
                 changes.append((task, label, original, wrong, cells[cell]["source_url"]))
                 print(f"Checked {task} / {label}: {original} -> {wrong}", flush=True)
     return changes
+
+
+def write_replays(cli, revision, rows, destination):
+    with tempfile.TemporaryDirectory() as tmp:
+        sample = Path(tmp) / "review.csv"
+        subprocess.run(["node", "prepare.mjs", "data/references.csv", "data/notices.csv", sample,
+                        "--before", "2018-05-01", "--as-of", "2026-12-02"], check=True)
+        coverage, notices = query(cli, sample, ("01-doi-coverage", "02-review-timeline"))
+    expected = json.loads(Path("expected-results.json").read_text(encoding="utf-8"))
+    require(notices == expected["notice_replay"] and len(notices) == 1, "Unexpected notice history")
+    require(coverage == expected["published_lists"]["01-doi-coverage"], "Unexpected reference counts")
+    event = notices[0]
+    links = json.loads(Path("data/reading-links.json").read_text(encoding="utf-8"))
+    result = {"revision": revision, "tasks": rows, "notice": event,
+              "coverage": next(row for row in coverage if row["list_id"] is None),
+              "paper": links[event["list_id"]][event["doi"]]}
+    def number(value):
+        if isinstance(value, Decimal):
+            return float(value)
+        raise TypeError(str(type(value)))
+    payload = json.dumps(result, ensure_ascii=False, sort_keys=True, indent=2, default=number)
+    destination.write_bytes(("const audit = " + payload + ";\n").encode("utf-8"))
 
 
 def report(revision, cells, comparisons, changes):
@@ -176,6 +205,7 @@ def main():
     parser.add_argument("--ava-cli", type=Path, required=True)
     parser.add_argument("--revision", required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--web-data", type=Path, help="Write verified query outputs for the web demo")
     args = parser.parse_args()
     sample = Path("agent-benchmark/sample.csv")
     with sample.open(encoding="utf-8", newline="") as stream:
@@ -183,7 +213,18 @@ def main():
     sources, scores = query(args.ava_cli, sample)
     pairs, comparisons = indexed(sources, "task", "row_label"), indexed(scores, "task")
     check_clean(cells, pairs, comparisons)
-    changes = check_misquotes(args.ava_cli, cells, pairs, comparisons)
+    replays = None
+    if args.web_data:
+        labels = {"react_avg": AVG, "react_best": BEST, "tuning_avg": TUNING[0],
+                  "tuning_best": TUNING[1], "ltc_avg": LTC[0], "ltc_best": LTC[1]}
+        replays = {}
+        for task in TASKS:
+            links = {key: cells["wang", label, task]["source_url"] for key, label in labels.items()}
+            links.update(yao_best=pairs[task, BEST]["source_url"], yao_avg=pairs[task, AVG]["source_url"])
+            replays[task] = {"values": comparisons[task,], "links": links, "faults": {}}
+    changes = check_misquotes(args.ava_cli, cells, pairs, comparisons, replays)
+    if args.web_data:
+        write_replays(args.ava_cli, args.revision, replays, args.web_data)
     args.out.write_bytes(report(args.revision, cells, comparisons, changes).encode("utf-8"))
 
 

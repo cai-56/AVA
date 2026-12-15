@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="从一条论文主张回到原表，切换最佳成绩与均值，观察错引如何改变结论，核对期刊公告时间。">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; object-src 'none'; form-action 'none'">
+  <title>投稿前的论文引用核查 · AVA 案例</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./records.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+<svg aria-hidden="true" style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="out" viewBox="0 0 20 20"><path d="M5 15 15 5M6 5h9v9"/></symbol>
+  <symbol id="copy" viewBox="0 0 20 20"><rect x="6.5" y="6.5" width="10.5" height="11" rx="2"/><path d="M13 3.5v-1H4a2 2 0 0 0-2 2V13h1.5"/></symbol>
+  <symbol id="arrow" viewBox="0 0 20 20"><path d="M4 10h12m-5-5 5 5-5 5"/></symbol>
+</svg>
+<header>
+  <div class="wrap top">
+    <a class="brand" href="./" aria-label="回到论文引用核查首页">
+      <svg viewBox="0 0 36 36" width="36" height="36" fill="none" aria-hidden="true">
+        <path d="M4 6h10l8 6h10v19H22l-8-5H4Z" fill="#a1e7c8"/>
+        <path d="M4 6h9a5 5 0 0 1 5 5v19a5 5 0 0 0-5-5H4zm28 0h-9a5 5 0 0 0-5 5v19a5 5 0 0 1 5-5h9z" stroke="#143f42" stroke-width="2.3" stroke-linejoin="round"/>
+        <path d="m21 16 2.5 2.5 5-6" stroke="#007050" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>论文引用核查</span>
+    </a>
+    <nav aria-label="切换核查案例">
+      <a href="#compare" aria-current="page"><small>01</small>核对数字</a>
+      <a href="#misquote"><small>02</small>模拟错引</a>
+      <a href="#timeline"><small>03</small>回放公告</a>
+    </nav>
+    <a class="download" href="./paper-citation-audit-6df760d.zip" download>
+      <svg class="icon" aria-hidden="true" viewBox="0 0 20 20"><path d="M10 2v10m-4-4 4 4 4-4M3 12v5h14v-5"/></svg>
+      下载案例<span> ZIP</span>
+    </a>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <div class="kicker"><span></span>AVA <i>/</i> 行业分析案例 <i>/</i> 学术写作</div>
+    <h1 id="headline">论文说“提升 <em>12%</em>”，该怎么引？</h1>
+    <p id="lead">Wang 等人的<a href="https://arxiv.org/html/2310.01444v3#S1.p5.1">引言</a>提到 12%，<a href="https://arxiv.org/html/2310.01444v3#S4.SS3.SSS0.Px1.p1.1">结果段</a>列出 91% 和 78%。用表 1 复算，看看百分比与百分点的区别。</p>
+  </div>
+  <noscript>
+    <p>91% 与 78% 相差 13 个百分点，相对增幅约 16.67%。启用 JavaScript 可以切换比较条件。</p>
+    <p><a href="https://github.com/cai-56/AVA/blob/6c3705b7a47e9d130c99fb895944ed59f0c7e390/audit-checks/README.md">阅读逐项核查报告</a></p>
+  </noscript>
+  <section id="interactive" hidden aria-label="案例分析">
+    <div class="split">
+      <div class="panel">
+        <div class="tools">
+          <h2 id="chartTitle"></h2>
+          <div id="switch" role="group" aria-label="切换统计量">
+            <button id="first" aria-pressed="true"></button>
+            <button id="second" aria-pressed="false"></button>
+          </div>
+        </div>
+        <div id="legend"></div>
+        <div id="rows" role="group" aria-label="点选任务"></div>
+        <div id="history" hidden></div>
+        <div id="hint"></div>
+      </div>
+      <div id="detail" class="detail" aria-live="polite" aria-atomic="true"></div>
+    </div>
+    <div class="takeaway">
+      <div class="caption" id="caption"></div>
+      <p id="sentence"></p>
+      <button id="copyText" aria-live="polite"><svg class="icon" aria-hidden="true"><use href="#copy"/></svg><span>复制文字</span></button>
+    </div>
+    <div class="more">
+      <span id="sourceNote"></span>
+      <a href="#misquote" id="next"></a>
+    </div>
+  </section>
+  <section class="extras" aria-label="复现与署名">
+    <details id="reproduce">
+      <summary>怎样在自己的电脑上复跑？</summary>
+      <p>此页回放 AVA 已执行的查询。下载 <a href="./paper-citation-audit-6df760d.zip" download>案例 ZIP</a>，解压后进入 <code>paper-citation-audit</code> 文件夹。安装 Node.js 22.13 或更高版本，执行两条命令，无需模型密钥。</p>
+      <p>在 Windows PowerShell 中，可将 <code>npm</code> 换成 <code>npm.cmd</code>。</p>
+      <pre>npm install --prefix .ava-runtime --no-save --package-lock=false @antv/ava@4.0.2
+node verify.mjs --ava-cli .ava-runtime/node_modules/@antv/ava/lib/cli/index.js</pre>
+      <p>核对日志中的 10 组 <code>AVA verified</code>。完整的 14 次模拟错引使用单独的<a href="https://github.com/cai-56/AVA/blob/6c3705b7a47e9d130c99fb895944ed59f0c7e390/audit-checks/README.md">复算脚本和报告</a>。外部全文与百万条引用数据按说明另行获取。</p>
+      <p><a href="./demo.html">打开全部 35 个差值</a> · <a href="./demo.html" download="demo.html">另存原版离线演示</a> · <a href="https://github.com/cai-56/AVA/tree/6df760d5b3d17cdc3c7f0f23b2d99d80dd643a30/examples/industry-cases/paper-citation-audit/queries">查看 SQL</a></p>
+    </details>
+    <details id="credit">
+      <summary>原始数据、署名与使用范围</summary>
+      <p>对照 Yao 等人表 3 两行与 Wang 等人表 1 六行，共提取 56 个单元格，另行计算差值和相对变化并整理为中文图表。模拟错引只更改测试副本。两篇论文均按 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 署名。</p>
+      <p>Shunyu Yao、Jeffrey Zhao、Dian Yu、Nan Du、Izhak Shafran、Karthik Narasimhan、Yuan Cao，<a href="https://arxiv.org/abs/2210.03629v3">ReAct: Synergizing Reasoning and Acting in Language Models</a>，arXiv v3。</p>
+      <p>Kuan Wang、Yadong Lu、Michael Santacroce、Yeyun Gong、Chao Zhang、Yelong Shen，<a href="https://arxiv.org/abs/2310.01444v3">Adapting LLM Agents with Universal Feedback in Communication</a>，arXiv v3。</p>
+      <p>参考文献及引用位置来自三篇开放论文的 JATS 记录。公告元数据来自 Retraction Watch，由 Crossref 按 CC0 分发，使用 2026-12-02 快照。<a href="https://github.com/cai-56/AVA/blob/6df760d5b3d17cdc3c7f0f23b2d99d80dd643a30/examples/industry-cases/paper-citation-audit/DATA_LICENSES.md">逐项来源、许可与提取说明</a></p>
+    </details>
+  </section>
+</main>
+<footer class="wrap">
+  <span>cai-56 · AVA 个人案例演示</span>
+  <span><a href="https://github.com/antvis/AVA/issues/1130">题目</a><a href="https://github.com/antvis/AVA/pull/1142">提交记录</a><a href="https://github.com/cai-56/AVA/actions/workflows/paper-citation-audit.yml">自动验收</a></span>
+</footer>
+</body>
+</html>
