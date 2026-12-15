@@ -3,14 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="从一条论文主张回到原表，切换最佳成绩与均值，观察错引如何改变结论，核对期刊公告时间。">
+  <meta name="description" content="把稿件中的增幅与论文原表对照，区分百分比和百分点，复算总成绩与六项平均的差别，再查转载数值和期刊公告。">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; object-src 'none'; form-action 'none'">
   <title>投稿前的论文引用核查 · AVA 案例</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./style.css">
-  <script defer src="./records.js"></script>
-  <script defer src="./app.js"></script>
+  <link rel="stylesheet" href="./style.css?v=2">
+  <script defer src="./records.js?v=2"></script>
+  <script defer src="./claim.js?v=2"></script>
+  <script defer src="./app.js?v=2"></script>
 </head>
 <body>
 <svg aria-hidden="true" style="display:none" xmlns="http://www.w3.org/2000/svg">
@@ -43,7 +44,8 @@
   <div class="intro">
     <div class="kicker"><span></span>AVA <i>/</i> 行业分析案例 <i>/</i> 学术写作</div>
     <h1 id="headline">论文说“提升 <em>12%</em>”，该怎么引？</h1>
-    <p id="lead">Wang 等人的<a href="https://arxiv.org/html/2310.01444v3#S1.p5.1">引言</a>提到 12%，<a href="https://arxiv.org/html/2310.01444v3#S4.SS3.SSS0.Px1.p1.1">结果段</a>列出 91% 和 78%。用表 1 复算，看看百分比与百分点的区别。</p>
+    <p id="lead">Wang 等人比较了两种让智能体完成家务任务的方法。<a href="https://arxiv.org/html/2310.01444v3#S1.p5.1">引言</a>提到提升 12%，<a href="https://arxiv.org/html/2310.01444v3#S4.SS3.SSS0.Px1.p1.1">结果段</a>给出 91% 和 78%。试填 13，切换单位看看。</p>
+    <button id="jump" hidden>试填稿件中的数字 ↓</button>
   </div>
   <noscript>
     <p>91% 与 78% 相差 13 个百分点，相对增幅约 16.67%。启用 JavaScript 可以切换比较条件。</p>
@@ -64,26 +66,37 @@
         <div id="history" hidden></div>
         <div id="hint"></div>
       </div>
-      <div id="detail" class="detail" aria-live="polite" aria-atomic="true"></div>
+      <div id="detail" class="detail" aria-live="polite"></div>
     </div>
     <div class="takeaway">
       <div class="caption" id="caption"></div>
       <p id="sentence"></p>
       <button id="copyText" aria-live="polite"><svg class="icon" aria-hidden="true"><use href="#copy"/></svg><span>复制文字</span></button>
     </div>
+    <details id="aggregate" hidden>
+      <summary>为什么不能用六项平均代替 All？ <span id="contrast"></span></summary>
+      <div id="difference"></div>
+      <p>All 是论文单列的总成绩。给每类任务相同权重，回答的是“平均每类相差多少”。只凭表中取整后的百分数，无法确定原始权重或还原每次试验。引用总成绩时请直接读 All 列。</p>
+      <p>独立复算时，先把六个分项的差值相加，再除以 6，最后保留两位小数。AVA 对同一份 CSV 执行<a href="./aggregate.sql" download>补充查询</a>，用 Python 分别加总两行再相减核对。<button id="howTo">查看运行步骤</button></p>
+    </details>
     <div class="more">
       <span id="sourceNote"></span>
+      <a id="portable" href="./offline.html" download="paper-citation-audit.html">保存三个互动为离线网页</a>
       <a href="#misquote" id="next"></a>
     </div>
   </section>
   <section class="extras" aria-label="复现与署名">
     <details id="reproduce">
       <summary>怎样在自己的电脑上复跑？</summary>
-      <p>此页回放 AVA 已执行的查询。下载 <a href="./paper-citation-audit-6df760d.zip" download>案例 ZIP</a>，解压后进入 <code>paper-citation-audit</code> 文件夹。安装 Node.js 22.13 或更高版本，执行两条命令，无需模型密钥。</p>
+      <p>此页使用 AVA 已执行的查询结果。试填只比较表 1 中选定的两项成绩，按输入的小数位四舍五入，最多两位。数字在浏览器内处理，不上传。下载 <a href="./paper-citation-audit-6df760d.zip" download>案例 ZIP</a>（<a href="https://github.com/cai-56/AVA/blob/052422b99f0a0b8b7a23d4d362ed423ca45bec1c/docs/paper-citation-audit-6df760d.zip">GitHub 备用下载</a>），解压后进入 <code>paper-citation-audit</code> 文件夹。安装 Node.js 22.13 或更高版本，执行两条命令，无需模型密钥。</p>
       <p>在 Windows PowerShell 中，可将 <code>npm</code> 换成 <code>npm.cmd</code>。</p>
       <pre>npm install --prefix .ava-runtime --no-save --package-lock=false @antv/ava@4.0.2
 node verify.mjs --ava-cli .ava-runtime/node_modules/@antv/ava/lib/cli/index.js</pre>
       <p>核对日志中的 10 组 <code>AVA verified</code>。完整的 14 次模拟错引使用单独的<a href="https://github.com/cai-56/AVA/blob/6c3705b7a47e9d130c99fb895944ed59f0c7e390/audit-checks/README.md">复算脚本和报告</a>。外部全文与百万条引用数据按说明另行获取。</p>
+      <p>另做六项平均实验时，将 <a href="./aggregate.sql" download>aggregate.sql</a> 下载到上述目录。运行第一行，将后两行的 <code>DATASET_ID</code> 替换为返回的 <code>datasetId</code>，再依次运行。此查询为演示页补充材料，未放入参赛 ZIP。</p>
+      <pre>node .ava-runtime/node_modules/@antv/ava/lib/cli/index.js source agent-benchmark/sample.csv --engine duckdb
+node .ava-runtime/node_modules/@antv/ava/lib/cli/index.js query DATASET_ID --dsl "@aggregate.sql"
+node .ava-runtime/node_modules/@antv/ava/lib/cli/index.js dispose DATASET_ID</pre>
       <p><a href="./demo.html">打开全部 35 个差值</a> · <a href="./demo.html" download="demo.html">另存原版离线演示</a> · <a href="https://github.com/cai-56/AVA/tree/6df760d5b3d17cdc3c7f0f23b2d99d80dd643a30/examples/industry-cases/paper-citation-audit/queries">查看 SQL</a></p>
     </details>
     <details id="credit">
@@ -91,7 +104,11 @@ node verify.mjs --ava-cli .ava-runtime/node_modules/@antv/ava/lib/cli/index.js</
       <p>对照 Yao 等人表 3 两行与 Wang 等人表 1 六行，共提取 56 个单元格，另行计算差值和相对变化并整理为中文图表。模拟错引只更改测试副本。两篇论文均按 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 署名。</p>
       <p>Shunyu Yao、Jeffrey Zhao、Dian Yu、Nan Du、Izhak Shafran、Karthik Narasimhan、Yuan Cao，<a href="https://arxiv.org/abs/2210.03629v3">ReAct: Synergizing Reasoning and Acting in Language Models</a>，arXiv v3。</p>
       <p>Kuan Wang、Yadong Lu、Michael Santacroce、Yeyun Gong、Chao Zhang、Yelong Shen，<a href="https://arxiv.org/abs/2310.01444v3">Adapting LLM Agents with Universal Feedback in Communication</a>，arXiv v3。</p>
-      <p>参考文献及引用位置来自三篇开放论文的 JATS 记录。公告元数据来自 Retraction Watch，由 Crossref 按 CC0 分发，使用 2026-12-02 快照。<a href="https://github.com/cai-56/AVA/blob/6df760d5b3d17cdc3c7f0f23b2d99d80dd643a30/examples/industry-cases/paper-citation-audit/DATA_LICENSES.md">逐项来源、许可与提取说明</a></p>
+      <p>从下列三篇开放论文的 JATS 记录整理书目和引用位置。按 DOI 关联 Retraction Watch 的两条公告元数据，来自 Crossref 分发的 <a href="https://gitlab.com/crossref/retraction-watch-data/-/tree/326ad34c57a04e78b4c7afcc0ebf1220b9e45bd1">2026-12-02 快照</a>，适用 <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>。</p>
+      <p>Koert van Ittersum、Brian Wansink（2013），<a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0078224">Extraverted Children Are More Biased by Bowl Sizes than Introverts</a>，PLOS 原文标注 CC BY，未列版本。</p>
+      <p>Daina Kosīte、Laura M. König、Katie De-loyde、Ilse Lee、Emily Pechey、Natasha Clarke、Olivia Maynard、Richard W. Morris、Marcus R. Munafò、Theresa M. Marteau、Paul C. Fletcher、Gareth J. Hollands（2019），<a href="https://link.springer.com/article/10.1186/s12966-019-0826-1">Plate size and food consumption: a pre-registered experimental study in a general population sample</a>，<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。</p>
+      <p>Aner Tal、Amir Grinstein、Mirella Kleijnen（2023），<a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0288956">Weighing heavy: Heavy serving dishes increase food serving</a>，<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。</p>
+      <p><a href="https://github.com/cai-56/AVA/blob/6df760d5b3d17cdc3c7f0f23b2d99d80dd643a30/examples/industry-cases/paper-citation-audit/DATA_LICENSES.md">随包材料的公开范围、署名和提取说明</a> · <a href="https://github.com/cai-56/AVA/blob/6df760d5b3d17cdc3c7f0f23b2d99d80dd643a30/LICENSE">代码许可</a></p>
     </details>
   </section>
 </main>

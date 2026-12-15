@@ -13,7 +13,7 @@ button,a,summary {-webkit-tap-highlight-color:transparent; touch-action:manipula
 button {color:inherit; border:0; border-radius:7px; font:inherit; background:none; cursor:pointer}
 a {color:var(--green); text-underline-offset:4px}
 a:hover {text-decoration-thickness:2px}
-button:focus-visible,a:focus-visible,summary:focus-visible {outline:3px solid #d5761c; outline-offset:3px}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible {outline:3px solid #d5761c; outline-offset:3px}
 .wrap {max-width:1160px; margin:auto; padding:0 36px}
 .icon {width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;flex-shrink:0}
 header {border-bottom:1px solid var(--line);background:#fff}
@@ -82,6 +82,29 @@ h2 {font-size:18px;letter-spacing:-.02em}
 .metric b {font-weight:600;font-size:23px;color:#ffda99;margin-left:6px}
 .metric span {color:#d2e7e2;font-size:14px}
 .detail .warning {color:#ffd298}
+.draft-line {display:grid;grid-template-columns:auto minmax(60px,1fr) auto auto;align-items:center;gap:8px;font-size:14px}
+.draft-line input,.draft-line select {background:#fff;color:var(--ink);border:0;border-radius:6px;padding:5px 6px;height:38px;min-width:0;font:inherit}
+.draft-line input {font-size:16px;text-align:center;width:100%;font-weight:650}
+.draft-line select {cursor:pointer}
+#useResult {font-size:13px;border:1px solid #7ba197;min-height:38px;color:white;font-weight:600;padding:4px 8px}
+#useResult:hover {background:#21565a}
+#verdict {font-size:14px;margin-top:13px;min-height:3.34em}
+#verdict b {color:#ffda99;margin-right:.65em}
+#verdict[data-kind="match"] b {color:var(--mint)}
+#aggregate {background:#eaf3ee;border-radius:12px;padding:0 20px}
+#aggregate summary {color:#154c43;line-height:1.7;padding:13px 0}
+#contrast {margin-left:.5em;font-size:14px;color:var(--green);display:inline-block}
+#aggregate[open] {padding-bottom:15px}
+#aggregate p {color:#385754;max-width:74ch}
+#difference table {border-collapse:collapse;font-size:15px;width:100%;max-width:665px;text-align:right}
+#difference caption {text-align:left;color:var(--sub);font-size:14px;padding-bottom:7px}
+#difference th,#difference td {padding:7px 11px;border-bottom:1px solid #c9ddd3}
+#difference th {font-weight:600}
+#difference th:first-child {text-align:left}
+#difference td:last-child {color:var(--green);font-weight:bold}
+#difference .worked {margin-top:12px;font-weight:600;color:var(--ink)}
+#howTo,#jump {color:var(--green);text-decoration:underline;text-underline-offset:4px;font-weight:600;line-height:1.75;padding:0}
+#jump {display:none;font-size:14px;margin-top:5px}
 .sourceLinks {flex-wrap:wrap;gap:8px 18px;padding-top:18px;margin-top:auto;font-size:14px}
 .sourceLinks svg,.more svg {width:16px;height:16px;margin-left:3px}
 .state {color:#ffda99;font-size:13px;margin-top:3px}
@@ -120,6 +143,9 @@ footer a:hover,#next:hover {text-decoration:underline}
  .panel {padding:18px 15px}
  .grid {grid-template-columns:51px minmax(25px,1fr) 51px 100px 52px;gap:6px}
  .detail {padding:22px}
+ .draft-line {gap:6px}
+ .draft-line select {padding-inline:3px}
+ #useResult {padding-inline:5px}
  .brand {font-size:17px;gap:6px}
  .top {gap:14px}
 }
@@ -129,6 +155,7 @@ footer a:hover,#next:hover {text-decoration:underline}
  nav {order:3;flex-basis:100%;height:47px;justify-content:space-between}
  .intro {padding:24px 0 18px}
  .split {grid-template-columns:100%;gap:12px}
+ #jump {display:inline-block}
  .detail .big {margin:7px 0 0;font-size:42px}
  .detail .status {font-size:28px}
  .detail .metric {margin:10px 0;padding:8px 0}
@@ -162,6 +189,12 @@ footer a:hover,#next:hover {text-decoration:underline}
  .dot::before {width:6px;height:6px;margin-right:3px}
  #hint {margin-top:9px;font-size:12px}
  .detail {padding:18px}
+ #aggregate {padding-inline:13px}
+ #aggregate summary {font-size:14px}
+ #contrast {display:block;margin-left:1.15em}
+ #difference table {font-size:13px}
+ #difference th,#difference td {padding-inline:4px}
+ .draft-line input,.draft-line select,#useResult {min-height:42px}
  .detail h2,.detail p,#sentence {font-size:14px}
  .detail .formula {font-size:15px}
  .metric b {font-size:20px}
@@ -173,6 +206,9 @@ footer a:hover,#next:hover {text-decoration:underline}
  h1 {font-size:21px}
  .grid {grid-template-columns:40px 1fr 38px 85px 36px;font-size:12px}
  .detail {padding:15px}
+ .draft-line {grid-template-columns:minmax(60px,1fr) auto auto}
+ .draft-line label {grid-column:1/-1}
+ #difference table {font-size:12px}
  #switch button {padding-inline:5px}
  .sourceLinks {font-size:13px;gap:6px 12px}
 }

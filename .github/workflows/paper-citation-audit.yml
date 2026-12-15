@@ -57,6 +57,12 @@ jobs:
           mv paper-citation-audit sample
           node --check checks/docs/app.js
           node --check checks/docs/records.js
+      - name: Test manuscript numbers, units, rounding and task weights
+        run: node --test checks/audit-checks/claim.test.cjs
+      - name: Rebuild the standalone offline file
+        run: |
+          python checks/audit-checks/build_offline.py "$RUNNER_TEMP/offline.html"
+          cmp checks/docs/offline.html "$RUNNER_TEMP/offline.html"
       - name: Install AVA and the document parsers
         env:
           VERSION: ${{ matrix.ava }}

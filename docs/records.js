@@ -1,4 +1,26 @@
 const audit = {
+  "aggregation": {
+    "avg": {
+      "equal_gap_pp": 16.33,
+      "equal_ltc": 88.83,
+      "equal_tuning": 72.5,
+      "reported_gap_pp": 13,
+      "reported_ltc": 90,
+      "reported_tuning": 77,
+      "stat": "avg",
+      "tasks": 6
+    },
+    "best": {
+      "equal_gap_pp": 13.17,
+      "equal_ltc": 93.5,
+      "equal_tuning": 80.33,
+      "reported_gap_pp": 13,
+      "reported_ltc": 91,
+      "reported_tuning": 78,
+      "stat": "best",
+      "tasks": 6
+    }
+  },
   "coverage": {
     "body_context_missing_rows": 0,
     "body_located_rows": 121,

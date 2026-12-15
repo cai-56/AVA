@@ -14,6 +14,7 @@ const baseline = 'ReAct-Tuning';
 const intro = [id('headline').innerHTML, id('lead').innerHTML];
 let view, task, second, altered;
 let copyTimer;
+let draft = '12', unit = 'pct';
 
 function readSelection() {
   const [section, mode, row, state] = location.hash.slice(1).split('/');
@@ -22,6 +23,10 @@ function readSelection() {
   second = view === 'timeline' ? mode === 'latest' : mode === 'avg';
   altered = state !== 'clean';
   render();
+  if (state === 'mean' && !id('aggregate').hidden) {
+    id('aggregate').open = true;
+    requestAnimationFrame(() => id('aggregate').scrollIntoView({block:'center'}));
+  }
 }
 
 function update() {
@@ -78,32 +83,78 @@ function drawRows(mode) {
   });
 }
 
+function showAggregation(mode) {
+  const a = audit.aggregation[mode];
+  const gaps = tasks.slice(1).map(t => audit.tasks[t].values[second ? 'tuning_average_gap_pp' : 'tuning_best_gap_pp']);
+  id('contrast').textContent = `${a.reported_gap_pp} 与 ${a.equal_gap_pp.toFixed(2)} 个百分点`;
+  id('difference').innerHTML = `
+    <table>
+      <caption>三次试验的${second ? '均值' : '最佳值'} · 两种汇总方式</caption>
+      <thead><tr><th scope="col">取值方式</th><th scope="col">LTC</th><th scope="col">ReAct-Tuning</th><th scope="col">差值<br>（百分点）</th></tr></thead>
+      <tbody><tr><th scope="row">原表 All</th><td>${a.reported_ltc}%</td><td>${a.reported_tuning}%</td><td>${a.reported_gap_pp}</td></tr>
+      <tr><th scope="row">六项等权</th><td>${a.equal_ltc.toFixed(2)}%</td><td>${a.equal_tuning.toFixed(2)}%</td><td>${a.equal_gap_pp.toFixed(2)}</td></tr></tbody>
+    </table>
+    <p class="worked">（${gaps.join(' + ')}）÷ ${a.tasks} ≈ ${a.equal_gap_pp.toFixed(2)} 个百分点</p>`;
+}
+
+function checkCurrent(mode) {
+  const {values} = audit.tasks[task];
+  const decision = checkDraft(draft, unit, values, mode, task === 'All' ? audit.aggregation[mode] : null);
+  const verdict = id('verdict');
+  const label = {match:'相符', unit:'核对单位', stat:'核对统计量', aggregation:'核对汇总方式',
+    different:'待核对', invalid:'检查输入', empty:'待输入', undefined:'无法计算'};
+  verdict.dataset.kind = decision.kind;
+  verdict.querySelector('b').textContent = label[decision.kind];
+  verdict.querySelector('span').textContent = decision.message;
+  id('draft').setAttribute('aria-invalid', String(decision.kind === 'invalid'));
+  id('useResult').textContent = decision.kind === 'match' ? '重填 12%' : '用复算值';
+}
+
 function compare(mode) {
   id('headline').innerHTML = intro[0];
   id('lead').innerHTML = intro[1];
   id('chartTitle').textContent = 'ALFWorld 成功率';
-  id('hint').innerHTML = '点选任务查看原表。差值单位为百分点，All 取表中总成绩。';
+  id('hint').innerHTML = '点选一行核对数字。差值以百分点计，All 取论文总成绩。';
   const {values, links} = audit.tasks[task];
   const ltc = values['ltc_' + mode], base = values['tuning_' + mode];
   const gap = second ? values.tuning_average_gap_pp : values.tuning_best_gap_pp;
   const relative = second ? values.tuning_average_relative_pct : values.tuning_best_relative_pct;
-  const stat = second ? '三次试验的均值' : '三次试验的最佳值';
   const name = task === 'All' ? '总成绩' : task + ' 任务';
-  const advice = task === 'All'
-    ? '两种统计量都相差 13 个百分点。分母从 78 换成 77，相对增幅也随之变化。仅凭表中整数，无法还原引言的 12%。'
-    : gap === 0 ? '这个分项打平。总成绩的差距没有出现在每个任务上。'
-      : `这里比较同一任务的${stat}。${base < 20 ? '基线很低，小分母会放大相对变化，建议同时列出两项成绩。' : '引用时请标明任务名称，避免把分项结果当成总成绩。'}`;
   id('detail').innerHTML = `
     <h2>${name} · ${second ? '均值' : '最佳值'}</h2>
     <div class="big">${signed(gap)}<span>个百分点</span></div>
     <p class="formula">${ltc}% − ${base}%</p>
     <div class="metric"><span>相对增幅 <b>${relative.toFixed(2)}%</b></span><span>${gap} ÷ ${base} × 100%</span></div>
-    <p>${advice}</p>
+    <div class="draft-line">
+      <label for="draft">稿件增幅</label>
+      <input type="text" id="draft" aria-label="稿件中的增幅" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="verdict">
+      <select id="unit" aria-label="增幅单位"><option value="pct">%（相对）</option><option value="pp">个百分点</option></select>
+      <button id="useResult"></button>
+    </div>
+    <p id="verdict" role="status" aria-atomic="true"><b></b><span></span></p>
     <div class="sourceLinks">${link(links['ltc_'+mode], 'LTC 原表')}${link(links['tuning_'+mode], '微调基线原表')}</div>`;
+  const field = id('draft'), select = id('unit');
+  field.value = draft;
+  select.value = unit;
+  field.oninput = () => { draft = field.value; checkCurrent(mode); };
+  select.onchange = () => { unit = select.value; checkCurrent(mode); };
+  id('useResult').onclick = () => {
+    if (id('verdict').dataset.kind === 'match') {
+      draft = '12';
+      unit = select.value = 'pct';
+    } else {
+      draft = unit === 'pp' ? String(gap) : relative.toFixed(2);
+    }
+    field.value = draft;
+    checkCurrent(mode);
+  };
+  checkCurrent(mode);
+  if (task === 'All') showAggregation(mode);
   id('caption').textContent = '建议写法';
   const setting = task === 'All' ? '在 ALFWorld 上' : `在 ALFWorld 的 ${task} 任务上`;
-  id('sentence').textContent = `据 Wang 等人表 1，${setting}，基于 Llama-7B 微调的 LTC 和 ReAct-Tuning 在三次试验中的${second ? '平均' : '最佳'}成功率分别为 ${ltc}% 和 ${base}%${gap === 0 ? '，两者持平' : `，相差 ${gap} 个百分点`}。`;
-  id('sourceNote').innerHTML = '数据来自 Wang 等人表 1 · ' + link('./demo.html', '查看全部 35 个差值');
+  const change = gap === 0 ? '两者持平' : `相差 ${gap} 个百分点，相对增幅约为 ${relative.toFixed(2)}%`;
+  id('sentence').textContent = `据 Wang 等人表 1，${setting}，基于 Llama-7B 微调的 LTC 和 ReAct-Tuning 在三次试验中的${second ? '平均' : '最佳'}成功率分别为 ${ltc}% 和 ${base}%，${change}。`;
+  id('sourceNote').innerHTML = 'Wang 表 1 · ' + link(source + '/queries/08-agent-baseline-comparison.sql', 'AVA 差值查询') + ' · ' + link('./demo.html', '全部 35 个差值');
 }
 
 function misquote(mode) {
@@ -186,6 +237,9 @@ function render() {
   id('second').setAttribute('aria-pressed', String(second));
   id('rows').hidden = dated;
   id('history').hidden = !dated;
+  id('jump').hidden = view !== 'compare';
+  id('aggregate').hidden = view !== 'compare' || task !== 'All';
+  if (id('aggregate').hidden) id('aggregate').open = false;
   if (!dated) drawRows(mode);
   [compare, misquote, timeline][index](mode);
   document.title = `${labels[index]} · 投稿前的论文引用核查`;
@@ -198,6 +252,16 @@ function render() {
 
 id('first').onclick = () => { second = false; update(); };
 id('second').onclick = () => { second = true; update(); };
+id('jump').onclick = () => {
+  id('draft').focus({preventScroll:true});
+  id('draft').select();
+  id('draft').scrollIntoView({block:'center'});
+};
+id('howTo').onclick = () => {
+  id('reproduce').open = true;
+  id('reproduce').querySelector('summary').focus();
+  id('reproduce').scrollIntoView({block:'start'});
+};
 id('copyText').onclick = async () => {
   const p = id('sentence');
   const sentence = p.textContent;

@@ -29,8 +29,8 @@ def query(cli, sample, names=(SOURCE, COMPARE)):
 
     dataset = run("source", sample, "--engine", "duckdb")["datasetId"]
     try:
-        return tuple(run("query", dataset, "--dsl", f"@queries/{name}.sql")["data"]
-                     for name in names)
+        paths = (name if isinstance(name, Path) else Path("queries") / f"{name}.sql" for name in names)
+        return tuple(run("query", dataset, "--dsl", f"@{path}")["data"] for path in paths)
     finally:
         subprocess.run(["node", cli, "dispose", dataset], stdout=subprocess.DEVNULL,
                        check=True, timeout=60)
@@ -106,7 +106,31 @@ def check_misquotes(cli, cells, pairs, comparisons, replays=None):
     return changes
 
 
-def write_replays(cli, revision, rows, destination):
+def check_aggregation(cli, sample, cells):
+    """Recalculate the equal-task alternative from the CSV, independently of SQL."""
+    sql = Path(__file__).resolve().parents[1] / "docs" / "aggregate.sql"
+    results, = query(cli, sample, (sql,))
+    reported = indexed(results, "stat")
+    require(set(reported) == {("avg",), ("best",)}, "Both comparisons are required")
+
+    def mean(total):
+        return (Decimal(total) / len(TASKS[1:])).quantize(Decimal("0.01"), ROUND_HALF_UP)
+
+    for stat, method, baseline in zip(("avg", "best"), LTC, TUNING):
+        def scores(label):
+            return [int(cells["wang", label, task]["success_pct"]) for task in TASKS]
+
+        a, *parts_a = scores(method)
+        b, *parts_b = scores(baseline)
+        expected = dict(stat=stat, reported_ltc=a, reported_tuning=b, reported_gap_pp=a-b,
+                        tasks=len(parts_a), equal_ltc=mean(sum(parts_a)), equal_tuning=mean(sum(parts_b)),
+                        equal_gap_pp=mean(sum(parts_a) - sum(parts_b)))
+        require(reported[stat,] == expected, f"{stat}: incorrect aggregation")
+        print(f"Checked {stat}: All {a-b} pp, equal tasks {expected['equal_gap_pp']} pp")
+    return {row["stat"]: row for row in results}
+
+
+def write_replays(cli, revision, rows, aggregation, destination):
     with tempfile.TemporaryDirectory() as tmp:
         sample = Path(tmp) / "review.csv"
         subprocess.run(["node", "prepare.mjs", "data/references.csv", "data/notices.csv", sample,
@@ -117,7 +141,7 @@ def write_replays(cli, revision, rows, destination):
     require(coverage == expected["published_lists"]["01-doi-coverage"], "Unexpected reference counts")
     event = notices[0]
     links = json.loads(Path("data/reading-links.json").read_text(encoding="utf-8"))
-    result = {"revision": revision, "tasks": rows, "notice": event,
+    result = {"revision": revision, "tasks": rows, "aggregation": aggregation, "notice": event,
               "coverage": next(row for row in coverage if row["list_id"] is None),
               "paper": links[event["list_id"]][event["doi"]]}
     def number(value):
@@ -224,7 +248,8 @@ def main():
             replays[task] = {"values": comparisons[task,], "links": links, "faults": {}}
     changes = check_misquotes(args.ava_cli, cells, pairs, comparisons, replays)
     if args.web_data:
-        write_replays(args.ava_cli, args.revision, replays, args.web_data)
+        aggregation = check_aggregation(args.ava_cli, sample, cells)
+        write_replays(args.ava_cli, args.revision, replays, aggregation, args.web_data)
     args.out.write_bytes(report(args.revision, cells, comparisons, changes).encode("utf-8"))
 
 

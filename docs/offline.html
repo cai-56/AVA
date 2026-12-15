@@ -1,0 +1,1330 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="把稿件中的增幅与论文原表对照，区分百分比和百分点，复算总成绩与六项平均的差别，再查转载数值和期刊公告。">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-z//NSEm+Of3bSk74apqCWM/LbmUQr9fMA+fa0g8Dr5U='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; object-src 'none'; form-action 'none'">
+  <title>投稿前的论文引用核查 · AVA 案例</title>
+  <link rel="icon" href="data:,">
+  <style>:root {
+  color-scheme:light;
+  --paper:#f7f8f4; --ink:#142f34; --sub:#50696a; --line:#d9e2dd;
+  --green:#006b55; --mint:#99e9cc; --teal:#058666; --amber:#bc681e;
+  color:var(--ink); font:16px/1.55 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+* {box-sizing:border-box}
+[hidden] {display:none !important}
+body,p,h1,h2,h3 {margin:0}
+body {background:var(--paper)}
+button,a,summary {-webkit-tap-highlight-color:transparent; touch-action:manipulation}
+button {color:inherit; border:0; border-radius:7px; font:inherit; background:none; cursor:pointer}
+a {color:var(--green); text-underline-offset:4px}
+a:hover {text-decoration-thickness:2px}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible {outline:3px solid #d5761c; outline-offset:3px}
+.wrap {max-width:1160px; margin:auto; padding:0 36px}
+.icon {width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;flex-shrink:0}
+header {border-bottom:1px solid var(--line);background:#fff}
+.top,.brand,nav,.download,.tools,#switch,.more,footer,footer span,#copyText,.kicker,.state,.sourceLinks {display:flex;align-items:center}
+.top,.tools,.more,footer {justify-content:space-between}
+.top {height:74px;gap:24px}
+.top a,footer a {text-decoration:none}
+.brand {gap:10px;color:var(--ink);font-size:19px;font-weight:750;letter-spacing:.02em}
+nav {height:100%;gap:34px}
+nav a {height:100%;display:flex;align-items:center;gap:7px;font-weight:580;font-size:15px;color:var(--sub);position:relative}
+nav small,.kicker,code,.state {font-family:ui-monospace,"SFMono-Regular",Consolas,monospace}
+nav small {font-size:12px;font-weight:500;opacity:.82}
+nav a[aria-current],nav a:hover {color:var(--green)}
+nav a[aria-current]::after {content:"";position:absolute;bottom:-1px;left:0;right:0;height:3px;background:var(--green)}
+.download {border:1px solid #bccfc7;padding:9px 14px;border-radius:8px;font-size:14px;font-weight:600}
+.download svg {margin-right:8px}
+.download span {font-size:11px;letter-spacing:.05em;margin-left:5px}
+.download:hover,#copyText:hover {background:#eaf7ef}
+.intro {padding:32px 0 23px}
+.kicker {font-size:12px;gap:10px;color:var(--green);font-weight:bold;letter-spacing:.085em}
+.kicker i {font-weight:400;color:#78948d}
+.kicker span {background:var(--green);width:18px;height:2px}
+h1 {font-weight:720;font-size:clamp(1.9rem,3.3vw,2.65rem);letter-spacing:-.045em;line-height:1.27;margin:10px 0}
+h1 em {color:var(--green);font-style:normal;letter-spacing:-.04em}
+#lead {color:var(--sub);font-size:16px;line-height:1.8}
+#lead a {margin:0 .18em}
+.split {display:grid;grid-template-columns:minmax(0,1.54fr) minmax(340px,1fr);gap:16px}
+.panel,.takeaway {background:white;border:1px solid var(--line);border-radius:16px}
+.panel {min-width:0;padding:20px 24px 16px}
+.tools {gap:10px;flex-wrap:wrap}
+h2 {font-size:18px;letter-spacing:-.02em}
+#switch {background:#ecf1ed;padding:4px;border-radius:9px;gap:2px}
+#switch button {font-size:14px;font-weight:600;line-height:30px;min-width:68px;padding:1px 11px;color:var(--sub)}
+#switch button[aria-pressed=true] {color:var(--green);background:#fff;box-shadow:0 1px 4px #07271b22}
+#switch button:hover {color:var(--green)}
+.grid {display:grid;align-items:center;gap:9px;grid-template-columns:62px minmax(50px,1fr) 59px 111px 62px;text-align:right;width:100%;padding:0 13px;font-size:14px}
+.grid.fault {grid-template-columns:70px 1fr 1fr 1.2fr}
+.grid>span:first-child {text-align:left}
+#legend {color:var(--sub);margin:14px 0 4px}
+#legend .grid {font-size:12px;min-height:31px}
+.dot::before {content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:var(--teal)}
+.dot.orange::before {background:var(--amber);border-radius:2px}
+#rows {display:grid;gap:1px}
+#rows button {min-height:42px;font-weight:520;border:1px solid transparent;padding:0 12px}
+#rows button:hover {background:#f3f7f5}
+#rows button[aria-pressed=true] {background:#e7f6ef;border-color:#96cdba;color:#064e40}
+#rows button.fault.changed {background:#fff4e7;color:#884410;border-color:#edbf88}
+#rows button>span:first-child {font-weight:650}
+#rows button strong {font-weight:700;color:var(--green)}
+#rows .changed strong {color:#a64908}
+.bars {display:grid;gap:3px}
+.bars i {display:block;height:6px;background:#ebefeb;border-radius:0 4px 4px 0}
+.bars b {height:100%;display:block;background:var(--teal);border-radius:0 4px 4px 0}
+.bars i+i b {background:#dc9344}
+#hint {margin:13px 0 0;color:var(--sub);font-size:13px;line-height:1.6}
+#hint a {white-space:nowrap}
+.detail {border-radius:16px;color:#fff;padding:27px 28px 24px;background:#103a3d;display:flex;flex-direction:column;align-items:stretch}
+.detail h2 {color:#e2f9f1;font-weight:570;font-size:16px}
+.detail p {font-size:15px;color:#e3efec;line-height:1.67}
+.detail a {color:#acf2d5}
+.detail strong {font-weight:650;color:white}
+.detail .big {font-weight:650;line-height:1.2;font-size:3.65rem;letter-spacing:-.05em;color:var(--mint);margin:10px 0 2px}
+.big span {font-size:18px;color:white;letter-spacing:0;font-weight:500;margin-left:11px}
+.detail .formula {color:#e3eeec;font-size:17px;letter-spacing:.01em}
+.detail .metric {border-block:1px solid #356065;margin:18px 0 15px;padding:12px 0;display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.metric b {font-weight:600;font-size:23px;color:#ffda99;margin-left:6px}
+.metric span {color:#d2e7e2;font-size:14px}
+.detail .warning {color:#ffd298}
+.draft-line {display:grid;grid-template-columns:auto minmax(60px,1fr) auto auto;align-items:center;gap:8px;font-size:14px}
+.draft-line input,.draft-line select {background:#fff;color:var(--ink);border:0;border-radius:6px;padding:5px 6px;height:38px;min-width:0;font:inherit}
+.draft-line input {font-size:16px;text-align:center;width:100%;font-weight:650}
+.draft-line select {cursor:pointer}
+#useResult {font-size:13px;border:1px solid #7ba197;min-height:38px;color:white;font-weight:600;padding:4px 8px}
+#useResult:hover {background:#21565a}
+#verdict {font-size:14px;margin-top:13px;min-height:3.34em}
+#verdict b {color:#ffda99;margin-right:.65em}
+#verdict[data-kind="match"] b {color:var(--mint)}
+#aggregate {background:#eaf3ee;border-radius:12px;padding:0 20px}
+#aggregate summary {color:#154c43;line-height:1.7;padding:13px 0}
+#contrast {margin-left:.5em;font-size:14px;color:var(--green);display:inline-block}
+#aggregate[open] {padding-bottom:15px}
+#aggregate p {color:#385754;max-width:74ch}
+#difference table {border-collapse:collapse;font-size:15px;width:100%;max-width:665px;text-align:right}
+#difference caption {text-align:left;color:var(--sub);font-size:14px;padding-bottom:7px}
+#difference th,#difference td {padding:7px 11px;border-bottom:1px solid #c9ddd3}
+#difference th {font-weight:600}
+#difference th:first-child {text-align:left}
+#difference td:last-child {color:var(--green);font-weight:bold}
+#difference .worked {margin-top:12px;font-weight:600;color:var(--ink)}
+#howTo,#jump {color:var(--green);text-decoration:underline;text-underline-offset:4px;font-weight:600;line-height:1.75;padding:0}
+#jump {display:none;font-size:14px;margin-top:5px}
+.sourceLinks {flex-wrap:wrap;gap:8px 18px;padding-top:18px;margin-top:auto;font-size:14px}
+.sourceLinks svg,.more svg {width:16px;height:16px;margin-left:3px}
+.state {color:#ffda99;font-size:13px;margin-top:3px}
+#repair {color:#fff;align-self:start;border:1px solid #7ba197;font-weight:600;font-size:14px;margin-top:14px;padding:7px 14px}
+#repair:hover {background:#21565a}
+#history {margin:25px 0 12px}
+.event {position:relative;padding:0 0 25px 31px;margin-left:6px}
+.event:last-child {padding-bottom:6px}
+.event::before {position:absolute;left:0;top:5px;content:"";background:var(--teal);width:11px;height:11px;border-radius:50%;box-shadow:0 0 0 4px #e1f3ed}
+.event:not(:last-child)::after {position:absolute;content:"";border-left:1px solid #b1cdc2;top:21px;left:5px;height:calc(100% - 22px)}
+.event.later::before {background:#fff;box-shadow:0 0 0 2px #a5b9b3}
+.event time,.event span {font-size:13px;color:var(--sub)}
+.event h3 {font-size:17px;margin:3px 0}
+.event p {font-size:14px;color:var(--sub)}
+.event.later h3,.event.later a {color:var(--sub)}
+.detail .status {font-size:2rem;line-height:1.4;margin:18px 0 8px}
+.takeaway {margin:16px 0 12px;padding:18px 23px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center}
+.caption {color:var(--green);font-weight:700;font-size:15px;border-right:1px solid var(--line);padding-right:18px}
+#sentence {font-size:15px;line-height:1.75}
+#copyText {gap:6px;border:1px solid var(--line);color:var(--green);font-size:14px;padding:7px 11px}
+.more {font-size:13px;color:var(--sub);gap:10px;flex-wrap:wrap;margin:17px 0 26px}
+#next {font-weight:620;font-size:14px;text-decoration:none}
+.extras {border-block:1px solid var(--line)}
+details+details {border-top:1px solid var(--line)}
+details {padding:14px 0}
+summary {cursor:pointer;font-size:15px;font-weight:600}
+details p,pre {font-size:14px;line-height:1.7;margin:12px 0 4px}
+details p {color:var(--sub)}
+pre {white-space:pre-wrap;overflow-wrap:anywhere;background:#e9efea;border-radius:8px;padding:13px}
+footer.wrap {padding-block:21px 30px;gap:10px;flex-wrap:wrap;color:var(--sub);font-size:13px}
+footer span {gap:17px}
+footer a:hover,#next:hover {text-decoration:underline}
+@media(max-width:1030px){
+ .wrap {padding:0 22px}
+ nav {gap:19px}
+ .panel {padding:18px 15px}
+ .grid {grid-template-columns:51px minmax(25px,1fr) 51px 100px 52px;gap:6px}
+ .detail {padding:22px}
+ .draft-line {gap:6px}
+ .draft-line select {padding-inline:3px}
+ #useResult {padding-inline:5px}
+ .brand {font-size:17px;gap:6px}
+ .top {gap:14px}
+}
+@media(max-width:840px){
+ .wrap {max-width:670px}
+ .top {height:auto;flex-wrap:wrap;padding-top:12px;gap:5px}
+ nav {order:3;flex-basis:100%;height:47px;justify-content:space-between}
+ .intro {padding:24px 0 18px}
+ .split {grid-template-columns:100%;gap:12px}
+ #jump {display:inline-block}
+ .detail .big {margin:7px 0 0;font-size:42px}
+ .detail .status {font-size:28px}
+ .detail .metric {margin:10px 0;padding:8px 0}
+ .sourceLinks {padding-top:12px}
+ .takeaway {grid-template-columns:1fr auto;gap:10px;margin:12px 0;padding:16px}
+ .caption {border:0}
+ #sentence {grid-area:2 / 1 / auto / -1}
+}
+@media(max-width:530px){
+ .wrap {padding-inline:14px}
+ .brand {font-size:16px}
+ .brand svg {width:30px}
+ .download {padding:7px 10px;font-size:13px}
+ nav {gap:2px;height:45px}
+ nav a {font-size:14px;gap:4px}
+ nav small {font-size:11px}
+ .intro {padding:18px 0 15px}
+ h1 {font-size:clamp(22px,6.45vw,31px);margin:7px 0}
+ #lead {font-size:14px;line-height:1.65}
+ .kicker {font-size:11px;gap:7px}
+ .panel {padding:12px 10px}
+ h2 {font-size:15px}
+ #switch {padding:3px}
+ #switch button {font-size:13px;min-width:55px;line-height:28px;padding:1px 7px}
+ .tools {gap:5px}
+ .grid {grid-template-columns:42px 1fr 42px 90px 37px;gap:3px;font-size:13px;padding:0 7px}
+ .grid.fault {grid-template-columns:45px 1fr 1fr 1.15fr}
+ #rows button {min-height:39px;padding:0 6px}
+ #legend {margin:7px 0 2px}
+ #legend .grid {font-size:11px;min-height:25px}
+ .dot::before {width:6px;height:6px;margin-right:3px}
+ #hint {margin-top:9px;font-size:12px}
+ .detail {padding:18px}
+ #aggregate {padding-inline:13px}
+ #aggregate summary {font-size:14px}
+ #contrast {display:block;margin-left:1.15em}
+ #difference table {font-size:13px}
+ #difference th,#difference td {padding-inline:4px}
+ .draft-line input,.draft-line select,#useResult {min-height:42px}
+ .detail h2,.detail p,#sentence {font-size:14px}
+ .detail .formula {font-size:15px}
+ .metric b {font-size:20px}
+ .more {margin:15px 0 20px}
+}
+@media(max-width:370px){
+ .wrap {padding-inline:10px}
+ nav small,.download span {display:none}
+ h1 {font-size:21px}
+ .grid {grid-template-columns:40px 1fr 38px 85px 36px;font-size:12px}
+ .detail {padding:15px}
+ .draft-line {grid-template-columns:minmax(60px,1fr) auto auto}
+ .draft-line label {grid-column:1/-1}
+ #difference table {font-size:12px}
+ #switch button {padding-inline:5px}
+ .sourceLinks {font-size:13px;gap:6px 12px}
+}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="out" viewBox="0 0 20 20"><path d="M5 15 15 5M6 5h9v9"/></symbol>
+  <symbol id="copy" viewBox="0 0 20 20"><rect x="6.5" y="6.5" width="10.5" height="11" rx="2"/><path d="M13 3.5v-1H4a2 2 0 0 0-2 2V13h1.5"/></symbol>
+  <symbol id="arrow" viewBox="0 0 20 20"><path d="M4 10h12m-5-5 5 5-5 5"/></symbol>
+</svg>
+<header>
+  <div class="wrap top">
+    <a class="brand" href="#compare" aria-label="回到论文引用核查首页">
+      <svg viewBox="0 0 36 36" width="36" height="36" fill="none" aria-hidden="true">
+        <path d="M4 6h10l8 6h10v19H22l-8-5H4Z" fill="#a1e7c8"/>
+        <path d="M4 6h9a5 5 0 0 1 5 5v19a5 5 0 0 0-5-5H4zm28 0h-9a5 5 0 0 0-5 5v19a5 5 0 0 1 5-5h9z" stroke="#143f42" stroke-width="2.3" stroke-linejoin="round"/>
+        <path d="m21 16 2.5 2.5 5-6" stroke="#007050" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>论文引用核查</span>
+    </a>
+    <nav aria-label="切换核查案例">
+      <a href="#compare" aria-current="page"><small>01</small>核对数字</a>
+      <a href="#misquote"><small>02</small>模拟错引</a>
+      <a href="#timeline"><small>03</small>回放公告</a>
+    </nav>
+    <a class="download" href="https://cai-56.github.io/AVA/paper-citation-audit-6df760d.zip" download>
+      <svg class="icon" aria-hidden="true" viewBox="0 0 20 20"><path d="M10 2v10m-4-4 4 4 4-4M3 12v5h14v-5"/></svg>
+      下载案例<span> ZIP</span>
+    </a>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <div class="kicker"><span></span>AVA <i>/</i> 行业分析案例 <i>/</i> 学术写作</div>
+    <h1 id="headline">论文说“提升 <em>12%</em>”，该怎么引？</h1>
+    <p id="lead">Wang 等人比较了两种让智能体完成家务任务的方法。<a href="https://arxiv.org/html/2310.01444v3#S1.p5.1">引言</a>提到提升 12%，<a href="https://arxiv.org/html/2310.01444v3#S4.SS3.SSS0.Px1.p1.1">结果段</a>给出 91% 和 78%。试填 13，切换单位看看。</p>
+    <button id="jump" hidden>试填稿件中的数字 ↓</button>
+  </div>
+  <noscript>
+    <p>91% 与 78% 相差 13 个百分点，相对增幅约 16.67%。启用 JavaScript 可以切换比较条件。</p>
+    <p><a href="https://github.com/cai-56/AVA/blob/6c3705b7a47e9d130c99fb895944ed59f0c7e390/audit-checks/README.md">阅读逐项核查报告</a></p>
+  </noscript>
+  <section id="interactive" hidden aria-label="案例分析">
+    <div class="split">
+      <div class="panel">
+        <div class="tools">
+          <h2 id="chartTitle"></h2>
+          <div id="switch" role="group" aria-label="切换统计量">
+            <button id="first" aria-pressed="true"></button>
+            <button id="second" aria-pressed="false"></button>
+          </div>
+        </div>
+        <div id="legend"></div>
+        <div id="rows" role="group" aria-label="点选任务"></div>
+        <div id="history" hidden></div>
+        <div id="hint"></div>
+      </div>
+      <div id="detail" class="detail" aria-live="polite"></div>
+    </div>
+    <div class="takeaway">
+      <div class="caption" id="caption"></div>
+      <p id="sentence"></p>
+      <button id="copyText" aria-live="polite"><svg class="icon" aria-hidden="true"><use href="#copy"/></svg><span>复制文字</span></button>
+    </div>
+    <details id="aggregate" hidden>
+      <summary>为什么不能用六项平均代替 All？ <span id="contrast"></span></summary>
+      <div id="difference"></div>
+      <p>All 是论文单列的总成绩。给每类任务相同权重，回答的是“平均每类相差多少”。只凭表中取整后的百分数，无法确定原始权重或还原每次试验。引用总成绩时请直接读 All 列。</p>
+      <p>独立复算时，先把六个分项的差值相加，再除以 6，最后保留两位小数。AVA 对同一份 CSV 执行<a href="data:text/plain;base64,LS0gQVZBIHNvdXJjZTogYWdlbnQtYmVuY2htYXJrL3NhbXBsZS5jc3YsIER1Y2tEQiBlbmdpbmUuCi0tIEdpdmUgZWFjaCB0YXNrIG9uZSB2b3RlLiBLZWVwIHRoZSBwdWJsaXNoZWQgQWxsIGNvbHVtbiBzZXBhcmF0ZS4KV0lUSCBtZXRob2RzKHN0YXQsIGV4cGVyaW1lbnQsIGJhc2VsaW5lKSBBUyAoCiAgVkFMVUVTICgnYmVzdCcsICdMVEMgKGJlc3Qgb2YgMyknLCAnUmVBY3QtVHVuaW5nIChiZXN0IG9mIDMpJyksCiAgICAgICAgICgnYXZnJywgJ0xUQyAoYXZnKScsICdSZUFjdC1UdW5pbmcgKGF2ZyknKQopLCBwYWlycyBBUyAoCiAgU0VMRUNUIHN0YXQsIHRhc2ssCiAgICBtYXgoc3VjY2Vzc19wY3QpIEZJTFRFUiAoV0hFUkUgcm93X2xhYmVsID0gZXhwZXJpbWVudCkgQVMgbHRjLAogICAgbWF4KHN1Y2Nlc3NfcGN0KSBGSUxURVIgKFdIRVJFIHJvd19sYWJlbCA9IGJhc2VsaW5lKSBBUyB0dW5pbmcKICBGUk9NIG1ldGhvZHMgSk9JTiBkYXRhIE9OIHJvd19sYWJlbCBJTiAoZXhwZXJpbWVudCwgYmFzZWxpbmUpCiAgV0hFUkUgcGFwZXIgPSAnd2FuZycgQU5EIHRhc2sgSU4gKCdBbGwnLCAnUGljaycsICdDbGVhbicsICdIZWF0JywgJ0Nvb2wnLCAnTG9vaycsICdQaWNrIDInKQogIEdST1VQIEJZIHN0YXQsIHRhc2sKICBIQVZJTkcgY291bnQoKikgPSAyIEFORCBjb3VudChESVNUSU5DVCByb3dfbGFiZWwpID0gMgogICAgIEFORCBjb3VudCgqKSBGSUxURVIgKFdIRVJFIHN1Y2Nlc3NfcGN0IEJFVFdFRU4gMCBBTkQgMTAwKSA9IDIKKQpTRUxFQ1Qgc3RhdCwKICBtYXgobHRjKSBGSUxURVIgKFdIRVJFIHRhc2sgPSAnQWxsJykgQVMgcmVwb3J0ZWRfbHRjLAogIG1heCh0dW5pbmcpIEZJTFRFUiAoV0hFUkUgdGFzayA9ICdBbGwnKSBBUyByZXBvcnRlZF90dW5pbmcsCiAgbWF4KGx0YyAtIHR1bmluZykgRklMVEVSIChXSEVSRSB0YXNrID0gJ0FsbCcpIEFTIHJlcG9ydGVkX2dhcF9wcCwKICBjb3VudCgqKSBGSUxURVIgKFdIRVJFIHRhc2sgPD4gJ0FsbCcpIEFTIHRhc2tzLAogIHJvdW5kKGF2ZyhsdGMpIEZJTFRFUiAoV0hFUkUgdGFzayA8PiAnQWxsJyksIDIpIEFTIGVxdWFsX2x0YywKICByb3VuZChhdmcodHVuaW5nKSBGSUxURVIgKFdIRVJFIHRhc2sgPD4gJ0FsbCcpLCAyKSBBUyBlcXVhbF90dW5pbmcsCiAgcm91bmQoYXZnKGx0YyAtIHR1bmluZykgRklMVEVSIChXSEVSRSB0YXNrIDw+ICdBbGwnKSwgMikgQVMgZXF1YWxfZ2FwX3BwCkZST00gcGFpcnMKR1JPVVAgQlkgc3RhdAotLSBXaXRoaG9sZCBhIGNvbXBhcmlzb24gd2hlbiBhIHJlcXVpcmVkIHBhaXIgaXMgbWlzc2luZyBvciBpbnZhbGlkLgpIQVZJTkcgY291bnQoKikgPSA3Ck9SREVSIEJZIHN0YXQ7Cg==" download="aggregate.sql">补充查询</a>，用 Python 分别加总两行再相减核对。<button id="howTo">查看运行步骤</button></p>
+    </details>
+    <div class="more">
+      <span id="sourceNote"></span>
+      <a id="portable" href="https://cai-56.github.io/AVA/">离线版 · 打开在线演示</a>
+      <a href="#misquote" id="next"></a>
+    </div>
+  </section>
+  <section class="extras" aria-label="复现与署名">
+    <details id="reproduce">
+      <summary>怎样在自己的电脑上复跑？</summary>
+      <p>此页使用 AVA 已执行的查询结果。试填只比较表 1 中选定的两项成绩，按输入的小数位四舍五入，最多两位。数字在浏览器内处理，不上传。下载 <a href="https://cai-56.github.io/AVA/paper-citation-audit-6df760d.zip" download>案例 ZIP</a>（<a href="https://github.com/cai-56/AVA/blob/052422b99f0a0b8b7a23d4d362ed423ca45bec1c/docs/paper-citation-audit-6df760d.zip">GitHub 备用下载</a>），解压后进入 <code>paper-citation-audit</code> 文件夹。安装 Node.js 22.13 或更高版本，执行两条命令，无需模型密钥。</p>
+      <p>在 Windows PowerShell 中，可将 <code>npm</code> 换成 <code>npm.cmd</code>。</p>
+      <pre>npm install --prefix .ava-runtime --no-save --package-lock=false @antv/ava@4.0.2
+node verify.mjs --ava-cli .ava-runtime/node_modules/@antv/ava/lib/cli/index.js</pre>
+      <p>核对日志中的 10 组 <code>AVA verified</code>。完整的 14 次模拟错引使用单独的<a href="https://github.com/cai-56/AVA/blob/6c3705b7a47e9d130c99fb895944ed59f0c7e390/audit-checks/README.md">复算脚本和报告</a>。外部全文与百万条引用数据按说明另行获取。</p>
+      <p>另做六项平均实验时，将 <a href="data:text/plain;base64,LS0gQVZBIHNvdXJjZTogYWdlbnQtYmVuY2htYXJrL3NhbXBsZS5jc3YsIER1Y2tEQiBlbmdpbmUuCi0tIEdpdmUgZWFjaCB0YXNrIG9uZSB2b3RlLiBLZWVwIHRoZSBwdWJsaXNoZWQgQWxsIGNvbHVtbiBzZXBhcmF0ZS4KV0lUSCBtZXRob2RzKHN0YXQsIGV4cGVyaW1lbnQsIGJhc2VsaW5lKSBBUyAoCiAgVkFMVUVTICgnYmVzdCcsICdMVEMgKGJlc3Qgb2YgMyknLCAnUmVBY3QtVHVuaW5nIChiZXN0IG9mIDMpJyksCiAgICAgICAgICgnYXZnJywgJ0xUQyAoYXZnKScsICdSZUFjdC1UdW5pbmcgKGF2ZyknKQopLCBwYWlycyBBUyAoCiAgU0VMRUNUIHN0YXQsIHRhc2ssCiAgICBtYXgoc3VjY2Vzc19wY3QpIEZJTFRFUiAoV0hFUkUgcm93X2xhYmVsID0gZXhwZXJpbWVudCkgQVMgbHRjLAogICAgbWF4KHN1Y2Nlc3NfcGN0KSBGSUxURVIgKFdIRVJFIHJvd19sYWJlbCA9IGJhc2VsaW5lKSBBUyB0dW5pbmcKICBGUk9NIG1ldGhvZHMgSk9JTiBkYXRhIE9OIHJvd19sYWJlbCBJTiAoZXhwZXJpbWVudCwgYmFzZWxpbmUpCiAgV0hFUkUgcGFwZXIgPSAnd2FuZycgQU5EIHRhc2sgSU4gKCdBbGwnLCAnUGljaycsICdDbGVhbicsICdIZWF0JywgJ0Nvb2wnLCAnTG9vaycsICdQaWNrIDInKQogIEdST1VQIEJZIHN0YXQsIHRhc2sKICBIQVZJTkcgY291bnQoKikgPSAyIEFORCBjb3VudChESVNUSU5DVCByb3dfbGFiZWwpID0gMgogICAgIEFORCBjb3VudCgqKSBGSUxURVIgKFdIRVJFIHN1Y2Nlc3NfcGN0IEJFVFdFRU4gMCBBTkQgMTAwKSA9IDIKKQpTRUxFQ1Qgc3RhdCwKICBtYXgobHRjKSBGSUxURVIgKFdIRVJFIHRhc2sgPSAnQWxsJykgQVMgcmVwb3J0ZWRfbHRjLAogIG1heCh0dW5pbmcpIEZJTFRFUiAoV0hFUkUgdGFzayA9ICdBbGwnKSBBUyByZXBvcnRlZF90dW5pbmcsCiAgbWF4KGx0YyAtIHR1bmluZykgRklMVEVSIChXSEVSRSB0YXNrID0gJ0FsbCcpIEFTIHJlcG9ydGVkX2dhcF9wcCwKICBjb3VudCgqKSBGSUxURVIgKFdIRVJFIHRhc2sgPD4gJ0FsbCcpIEFTIHRhc2tzLAogIHJvdW5kKGF2ZyhsdGMpIEZJTFRFUiAoV0hFUkUgdGFzayA8PiAnQWxsJyksIDIpIEFTIGVxdWFsX2x0YywKICByb3VuZChhdmcodHVuaW5nKSBGSUxURVIgKFdIRVJFIHRhc2sgPD4gJ0FsbCcpLCAyKSBBUyBlcXVhbF90dW5pbmcsCiAgcm91bmQoYXZnKGx0YyAtIHR1bmluZykgRklMVEVSIChXSEVSRSB0YXNrIDw+ICdBbGwnKSwgMikgQVMgZXF1YWxfZ2FwX3BwCkZST00gcGFpcnMKR1JPVVAgQlkgc3RhdAotLSBXaXRoaG9sZCBhIGNvbXBhcmlzb24gd2hlbiBhIHJlcXVpcmVkIHBhaXIgaXMgbWlzc2luZyBvciBpbnZhbGlkLgpIQVZJTkcgY291bnQoKikgPSA3Ck9SREVSIEJZIHN0YXQ7Cg==" download="aggregate.sql">aggregate.sql</a> 下载到上述目录。运行第一行，将后两行的 <code>DATASET_ID</code> 替换为返回的 <code>datasetId</code>，再依次运行。此查询为演示页补充材料，未放入参赛 ZIP。</p>
+      <pre>node .ava-runtime/node_modules/@antv/ava/lib/cli/index.js source agent-benchmark/sample.csv --engine duckdb
+node .ava-runtime/node_modules/@antv/ava/lib/cli/index.js query DATASET_ID --dsl "@aggregate.sql"
+node .ava-runtime/node_modules/@antv/ava/lib/cli/index.js dispose DATASET_ID</pre>
+      <p><a href="https://cai-56.github.io/AVA/demo.html">打开全部 35 个差值</a> · <a href="https://cai-56.github.io/AVA/demo.html" download="demo.html">另存原版离线演示</a> · <a href="https://github.com/cai-56/AVA/tree/6df760d5b3d17cdc3c7f0f23b2d99d80dd643a30/examples/industry-cases/paper-citation-audit/queries">查看 SQL</a></p>
+    </details>
+    <details id="credit">
+      <summary>原始数据、署名与使用范围</summary><p>三个互动和补充 SQL 可离线使用。原文、代码仓库、完整案例包和原版热力图需联网。</p>
+      <p>对照 Yao 等人表 3 两行与 Wang 等人表 1 六行，共提取 56 个单元格，另行计算差值和相对变化并整理为中文图表。模拟错引只更改测试副本。两篇论文均按 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 署名。</p>
+      <p>Shunyu Yao、Jeffrey Zhao、Dian Yu、Nan Du、Izhak Shafran、Karthik Narasimhan、Yuan Cao，<a href="https://arxiv.org/abs/2210.03629v3">ReAct: Synergizing Reasoning and Acting in Language Models</a>，arXiv v3。</p>
+      <p>Kuan Wang、Yadong Lu、Michael Santacroce、Yeyun Gong、Chao Zhang、Yelong Shen，<a href="https://arxiv.org/abs/2310.01444v3">Adapting LLM Agents with Universal Feedback in Communication</a>，arXiv v3。</p>
+      <p>从下列三篇开放论文的 JATS 记录整理书目和引用位置。按 DOI 关联 Retraction Watch 的两条公告元数据，来自 Crossref 分发的 <a href="https://gitlab.com/crossref/retraction-watch-data/-/tree/326ad34c57a04e78b4c7afcc0ebf1220b9e45bd1">2026-12-02 快照</a>，适用 <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>。</p>
+      <p>Koert van Ittersum、Brian Wansink（2013），<a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0078224">Extraverted Children Are More Biased by Bowl Sizes than Introverts</a>，PLOS 原文标注 CC BY，未列版本。</p>
+      <p>Daina Kosīte、Laura M. König、Katie De-loyde、Ilse Lee、Emily Pechey、Natasha Clarke、Olivia Maynard、Richard W. Morris、Marcus R. Munafò、Theresa M. Marteau、Paul C. Fletcher、Gareth J. Hollands（2019），<a href="https://link.springer.com/article/10.1186/s12966-019-0826-1">Plate size and food consumption: a pre-registered experimental study in a general population sample</a>，<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。</p>
+      <p>Aner Tal、Amir Grinstein、Mirella Kleijnen（2023），<a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0288956">Weighing heavy: Heavy serving dishes increase food serving</a>，<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。</p>
+      <p><a href="https://github.com/cai-56/AVA/blob/6df760d5b3d17cdc3c7f0f23b2d99d80dd643a30/examples/industry-cases/paper-citation-audit/DATA_LICENSES.md">随包材料的公开范围、署名和提取说明</a> · <a href="https://github.com/cai-56/AVA/blob/6df760d5b3d17cdc3c7f0f23b2d99d80dd643a30/LICENSE">代码许可</a></p>
+    </details>
+  </section>
+<details><summary>MIT License</summary><pre>MIT License
+
+Copyright (c) 2018-2023 AntV team
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do { so, subject } to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</pre></details>
+</main>
+<footer class="wrap">
+  <span>cai-56 · AVA 个人案例演示</span>
+  <span><a href="https://github.com/antvis/AVA/issues/1130">题目</a><a href="https://github.com/antvis/AVA/pull/1142">提交记录</a><a href="https://github.com/cai-56/AVA/actions/workflows/paper-citation-audit.yml">自动验收</a></span>
+</footer>
+<script>const audit = {
+  "aggregation": {
+    "avg": {
+      "equal_gap_pp": 16.33,
+      "equal_ltc": 88.83,
+      "equal_tuning": 72.5,
+      "reported_gap_pp": 13,
+      "reported_ltc": 90,
+      "reported_tuning": 77,
+      "stat": "avg",
+      "tasks": 6
+    },
+    "best": {
+      "equal_gap_pp": 13.17,
+      "equal_ltc": 93.5,
+      "equal_tuning": 80.33,
+      "reported_gap_pp": 13,
+      "reported_ltc": 91,
+      "reported_tuning": 78,
+      "stat": "best",
+      "tasks": 6
+    }
+  },
+  "coverage": {
+    "body_context_missing_rows": 0,
+    "body_located_rows": 121,
+    "body_unlinked_rows": 13,
+    "duplicate_rows": 2,
+    "invalid_doi_rows": 0,
+    "list_id": null,
+    "missing_doi_rows": 58,
+    "reference_rows": 134,
+    "unique_dois": 74,
+    "usable_doi_rows": 76
+  },
+  "notice": {
+    "affected_lists": 1,
+    "after_date": "2026-12-02",
+    "after_first_retraction": "2018-09-19",
+    "after_notice_dois": [
+      "10.1001/jamapediatrics.2018.0940",
+      "10.1001/jamapediatrics.2018.3747"
+    ],
+    "after_notice_events": [
+      {
+        "notice_date": "2018-04-13",
+        "notice_doi": "10.1001/jamapediatrics.2018.0940",
+        "notice_type": "Expression of concern",
+        "paper_doi": "10.1001/archpedi.162.10.994",
+        "record_id": "17994"
+      },
+      {
+        "notice_date": "2018-09-19",
+        "notice_doi": "10.1001/jamapediatrics.2018.3747",
+        "notice_type": "Retraction",
+        "paper_doi": "10.1001/archpedi.162.10.994",
+        "record_id": "19228"
+      }
+    ],
+    "after_record_ids": "17994,19228",
+    "after_status": "retracted",
+    "baseline_order": "before",
+    "before_date": "2018-05-01",
+    "before_first_retraction": null,
+    "before_notice_dois": [
+      "10.1001/jamapediatrics.2018.0940"
+    ],
+    "before_notice_events": [
+      {
+        "notice_date": "2018-04-13",
+        "notice_doi": "10.1001/jamapediatrics.2018.0940",
+        "notice_type": "Expression of concern",
+        "paper_doi": "10.1001/archpedi.162.10.994",
+        "record_id": "17994"
+      }
+    ],
+    "before_record_ids": "17994",
+    "before_snapshot": "current",
+    "before_status": "check_concern",
+    "body_locations": "Introduction [Par8]",
+    "body_xref_count": 1,
+    "doi": "10.1001/archpedi.162.10.994",
+    "evidence_changed": true,
+    "list_id": "plates-2019",
+    "notice_target_dois": null,
+    "reference_ids": "CR10",
+    "status_changed": true
+  },
+  "paper": {
+    "cited_catalog_url": "https://pubmed.ncbi.nlm.nih.gov/18838655/",
+    "citing_location": "引言中讨论此前研究可靠性的段落",
+    "citing_paragraph_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6714429/#Par8",
+    "context_note": "作者在此把被引论文列作先前已有研究被撤稿的例子。",
+    "paper_title": "餐盘大小与进食量研究（2019）",
+    "reference_entry_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6714429/#CR10",
+    "reference_label": "第 10 条参考文献"
+  },
+  "revision": "6df760d5b3d17cdc3c7f0f23b2d99d80dd643a30",
+  "tasks": {
+    "All": {
+      "faults": {
+        "avg": {
+          "quote": 58,
+          "source": 57,
+          "status": "changed",
+          "values": {
+            "average_gap_pp": null,
+            "best_gap_pp": 20,
+            "ltc_avg": 90,
+            "ltc_best": 91,
+            "mixed_gap_pp": null,
+            "react_avg": null,
+            "react_best": 71,
+            "status": "needs_review",
+            "task": "All",
+            "tuning_average_gap_pp": 13,
+            "tuning_average_relative_pct": 16.88,
+            "tuning_avg": 77,
+            "tuning_best": 78,
+            "tuning_best_gap_pp": 13,
+            "tuning_best_relative_pct": 16.67
+          }
+        },
+        "best": {
+          "quote": 72,
+          "source": 71,
+          "status": "changed",
+          "values": {
+            "average_gap_pp": 33,
+            "best_gap_pp": null,
+            "ltc_avg": 90,
+            "ltc_best": 91,
+            "mixed_gap_pp": 34,
+            "react_avg": 57,
+            "react_best": null,
+            "status": "needs_review",
+            "task": "All",
+            "tuning_average_gap_pp": 13,
+            "tuning_average_relative_pct": 16.88,
+            "tuning_avg": 77,
+            "tuning_best": 78,
+            "tuning_best_gap_pp": 13,
+            "tuning_best_relative_pct": 16.67
+          }
+        }
+      },
+      "links": {
+        "ltc_avg": "https://arxiv.org/html/2310.01444v3#S4.T1.fig1.2.1.10.8",
+        "ltc_best": "https://arxiv.org/html/2310.01444v3#S4.T1.fig1.2.1.11.8",
+        "react_avg": "https://arxiv.org/html/2310.01444v3#S4.T1.fig1.2.1.2.8",
+        "react_best": "https://arxiv.org/html/2310.01444v3#S4.T1.fig1.2.1.3.8",
+        "tuning_avg": "https://arxiv.org/html/2310.01444v3#S4.T1.fig1.2.1.8.8",
+        "tuning_best": "https://arxiv.org/html/2310.01444v3#S4.T1.fig1.2.1.9.8",
+        "yao_avg": "https://arxiv.org/html/2210.03629v3#S4.T4.fig1.1.1.3.8",
+        "yao_best": "https://arxiv.org/html/2210.03629v3#S4.T4.fig1.1.1.4.8"
+      },
+      "values": {
+        "average_gap_pp": 33,
+        "best_gap_pp": 20,
+        "ltc_avg": 90,
+        "ltc_best": 91,
+        "mixed_gap_pp": 34,
+        "react_avg": 57,
+        "react_best": 71,
+        "status": "complete",
+        "task": "All",
+        "tuning_average_gap_pp": 13,
+        "tuning_average_relative_pct": 16.88,
+        "tuning_avg": 77,
+        "tuning_best": 78,
+        "tuning_best_gap_pp": 13,
+        "tuning_best_relative_pct": 16.67
+      }
+    },
+    "Clean": {
+      "faults": {
+        "avg": {
+          "quote": 40,
+          "source": 39,
+          "status": "changed",
+          "values": {
+            "average_gap_pp": null,
+            "best_gap_pp": 39,
+            "ltc_avg": 91,
+            "ltc_best": 97,
+            "mixed_gap_pp": null,
+            "react_avg": null,
+            "react_best": 58,
+            "status": "needs_review",
+            "task": "Clean",
+            "tuning_average_gap_pp": 0,
+            "tuning_average_relative_pct": 0,
+            "tuning_avg": 91,
+            "tuning_best": 97,
+            "tuning_best_gap_pp": 0,
+            "tuning_best_relative_pct": 0
+          }
+        },
+        "best": {
+          "quote": 59,
+          "source": 58,
+          "status": "changed",
+          "values": {
+            "average_gap_pp": 52,
+            "best_gap_pp": null,
+            "ltc_avg": 91,
+            "ltc_best": 97,
+            "mixed_gap_pp": 58,
+            "react_avg": 39,
+            "react_best": null,
+            "status": "needs_review",
+            "task": "Clean",
+            "tuning_average_gap_pp": 0,
+            "tuning_average_relative_pct": 0,
+            "tuning_avg": 91,
+            "tuning_best": 97,
+            "tuning_best_gap_pp": 0,
+            "tuning_best_relative_pct": 0
+          }
+        }
+      },
+      "links": {
+        "ltc_avg": "https://arxiv.org/html/2310.01444v3#S4.T1.fig1.2.1.10.3",
+        "ltc_best": "https://arxiv.org/html/2310.01444v3#S4.T1.fig1.2.1.11.3",
+        "react_avg": "https://arxiv.org/html/2310.01444v3#S4.T1.fig1.2.1.2.3",
+        "react_best": "https://arxiv.org/html/2310.01444v3#S4.T1.fig1.2.1.3.3",
+        "tuning_avg": "https://arxiv.org/html/2310.01444v3#S4.T1.fig1.2.1.8.3",
+        "tuning_best": "https://arxiv.org/html/2310.01444v3#S4.T1.fig1.2.1.9.3",
+        "yao_avg": "https://arxiv.org/html/2210.03629v3#S4.T4.fig1.1.1.3.3",
+        "yao_best": "https://arxiv.org/html/2210.03629v3#S4.T4.fig1.1.1.4.3"
+      },
+      "values": {
+        "average_gap_pp": 52,
+        "best_gap_pp": 39,
+        "ltc_avg": 91,
+        "ltc_best": 97,
+        "mixed_gap_pp": 58,
+        "react_avg": 39,
+        "react_best": 58,
+        "status": "complete",
+        "task": "Clean",
+        "tuning_average_gap_pp": 0,
+        "tuning_average_relative_pct": 0,
+        "tuning_avg": 91,
+        "tuning_best": 97,
+        "tuning_best_gap_pp": 0,
+        "tuning_best_relative_pct": 0
+      }
+    },
+    "Cool": {
+      "faults": {
+        "avg": {
+          "quote": 77,
+          "source": 76,
+          "status": "changed",
+          "values": {
+            "average_gap_pp": null,
+            "best_gap_pp": 14,
+            "ltc_avg": 97,
+            "ltc_best": 100,
+            "mixed_gap_pp": null,
+            "react_avg": null,
+            "react_best": 86,
+            "status": "needs_review",
+            "task": "Cool",
+            "tuning_average_gap_pp": 7,
+            "tuning_average_relative_pct": 7.78,
+            "tuning_avg": 90,
+            "tuning_best": 95,
+            "tuning_best_gap_pp": 5,
+            "tuning_best_relative_pct": 5.26
+          }
+        },
+        "best": {
+          "quote": 87,
+          "source": 86,
+          "status": "changed",
+          "values": {
+            "average_gap_pp": 21,
+            "best_gap_pp": null,
+            "ltc_avg": 97,
+            "ltc_best": 100,
+            "mixed_gap_pp": 24,
+            "react_avg": 76,
+            "react_best": null,
+            "status": "needs_review",
+            "task": "Cool",
+            "tuning_average_gap_pp": 7,
+            "tuning_average_relative_pct": 7.78,
+            "tuning_avg": 90,
+            "tuning_best": 95,
+            "tuning_best_gap_pp": 5,
+            "tuning_best_relative_pct": 5.26
+          }
+        }
+      },
+      "links": {
+        "ltc_avg": "https://arxiv.org/html/2310.01444v3#S4.T1.fig1.2.1.10.5",
+        "ltc_best": "https://arxiv.org/html/2310.01444v3#S4.T1.fig1.2.1.11.5",
+        "react_avg": "https://arxiv.org/html/2310.01444v3#S4.T1.fig1.2.1.2.5",
+        "react_best": "https://arxiv.org/html/2310.01444v3#S4.T1.fig1.2.1.3.5",
+        "tuning_avg": "https://arxiv.org/html/2310.01444v3#S4.T1.fig1.2.1.8.5",
+        "tuning_best": "https://arxiv.org/html/2310.01444v3#S4.T1.fig1.2.1.9.5",
+        "yao_avg": "https://arxiv.org/html/2210.03629v3#S4.T4.fig1.1.1.3.5",
+        "yao_best": "https://arxiv.org/html/2210.03629v3#S4.T4.fig1.1.1.4.5"
+      },
+      "values": {
+        "average_gap_pp": 21,
+        "best_gap_pp": 14,
+        "ltc_avg": 97,
+        "ltc_best": 100,
+        "mixed_gap_pp": 24,
+        "react_avg": 76,
+        "react_best": 86,
+        "status": "complete",
+        "task": "Cool",
+        "tuning_average_gap_pp": 7,
+        "tuning_average_relative_pct": 7.78,
+        "tuning_avg": 90,
+        "tuning_best": 95,
+        "tuning_best_gap_pp": 5,
+        "tuning_best_relative_pct": 5.26
+      }
+    },
+    "Heat": {
+      "faults": {
+        "avg": {
+          "quote": 84,
+          "source": 83,
+          "status": "changed",
+          "values": {
+            "average_gap_pp": null,
+            "best_gap_pp": 0,
+            "ltc_avg": 93,
+            "ltc_best": 96,
+            "mixed_gap_pp": null,
+            "react_avg": null,
+            "react_best": 96,
+            "status": "needs_review",
+            "task": "Heat",
+            "tuning_average_gap_pp": 2,
+            "tuning_average_relative_pct": 2.2,
+            "tuning_avg": 91,
+            "tuning_best": 96,
+            "tuning_best_gap_pp": 0,
+            "tuning_best_relative_pct": 0
+          }
+        },
+        "best": {
+          "quote": 97,
+          "source": 96,
+          "status": "changed",
+          "values": {
+            "average_gap_pp": 10,
+            "best_gap_pp": null,
+            "ltc_avg": 93,
+            "ltc_best": 96,
+            "mixed_gap_pp": 13,
+            "react_avg": 83,
+            "react_best": null,
+            "status": "needs_review",
+            "task": "Heat",
+            "tuning_average_gap_pp": 2,
+            "tuning_average_relative_pct": 2.2,
+            "tuning_avg": 91,
+            "tuning_best": 96,
+            "tuning_best_gap_pp": 0,
+            "tuning_best_relative_pct": 0
+          }
+        }
+      },
+      "links": {
+        "ltc_avg": "https://arxiv.org/html/2310.01444v3#S4.T1.fig1.2.1.10.4",
+        "ltc_best": "https://arxiv.org/html/2310.01444v3#S4.T1.fig1.2.1.11.4",
+        "react_avg": "https://arxiv.org/html/2310.01444v3#S4.T1.fig1.2.1.2.4",
+        "react_best": "https://arxiv.org/html/2310.01444v3#S4.T1.fig1.2.1.3.4",
+        "tuning_avg": "https://arxiv.org/html/2310.01444v3#S4.T1.fig1.2.1.8.4",
+        "tuning_best": "https://arxiv.org/html/2310.01444v3#S4.T1.fig1.2.1.9.4",
+        "yao_avg": "https://arxiv.org/html/2210.03629v3#S4.T4.fig1.1.1.3.4",
+        "yao_best": "https://arxiv.org/html/2210.03629v3#S4.T4.fig1.1.1.4.4"
+      },
+      "values": {
+        "average_gap_pp": 10,
+        "best_gap_pp": 0,
+        "ltc_avg": 93,
+        "ltc_best": 96,
+        "mixed_gap_pp": 13,
+        "react_avg": 83,
+        "react_best": 96,
+        "status": "complete",
+        "task": "Heat",
+        "tuning_average_gap_pp": 2,
+        "tuning_average_relative_pct": 2.2,
+        "tuning_avg": 91,
+        "tuning_best": 96,
+        "tuning_best_gap_pp": 0,
+        "tuning_best_relative_pct": 0
+      }
+    },
+    "Look": {
+      "faults": {
+        "avg": {
+          "quote": 56,
+          "source": 55,
+          "status": "changed",
+          "values": {
+            "average_gap_pp": null,
+            "best_gap_pp": 22,
+            "ltc_avg": 96,
+            "ltc_best": 100,
+            "mixed_gap_pp": null,
+            "react_avg": null,
+            "react_best": 78,
+            "status": "needs_review",
+            "task": "Look",
+            "tuning_average_gap_pp": 24,
+            "tuning_average_relative_pct": 33.33,
+            "tuning_avg": 72,
+            "tuning_best": 78,
+            "tuning_best_gap_pp": 22,
+            "tuning_best_relative_pct": 28.21
+          }
+        },
+        "best": {
+          "quote": 79,
+          "source": 78,
+          "status": "changed",
+          "values": {
+            "average_gap_pp": 41,
+            "best_gap_pp": null,
+            "ltc_avg": 96,
+            "ltc_best": 100,
+            "mixed_gap_pp": 45,
+            "react_avg": 55,
+            "react_best": null,
+            "status": "needs_review",
+            "task": "Look",
+            "tuning_average_gap_pp": 24,
+            "tuning_average_relative_pct": 33.33,
+            "tuning_avg": 72,
+            "tuning_best": 78,
+            "tuning_best_gap_pp": 22,
+            "tuning_best_relative_pct": 28.21
+          }
+        }
+      },
+      "links": {
+        "ltc_avg": "https://arxiv.org/html/2310.01444v3#S4.T1.fig1.2.1.10.6",
+        "ltc_best": "https://arxiv.org/html/2310.01444v3#S4.T1.fig1.2.1.11.6",
+        "react_avg": "https://arxiv.org/html/2310.01444v3#S4.T1.fig1.2.1.2.6",
+        "react_best": "https://arxiv.org/html/2310.01444v3#S4.T1.fig1.2.1.3.6",
+        "tuning_avg": "https://arxiv.org/html/2310.01444v3#S4.T1.fig1.2.1.8.6",
+        "tuning_best": "https://arxiv.org/html/2310.01444v3#S4.T1.fig1.2.1.9.6",
+        "yao_avg": "https://arxiv.org/html/2210.03629v3#S4.T4.fig1.1.1.3.6",
+        "yao_best": "https://arxiv.org/html/2210.03629v3#S4.T4.fig1.1.1.4.6"
+      },
+      "values": {
+        "average_gap_pp": 41,
+        "best_gap_pp": 22,
+        "ltc_avg": 96,
+        "ltc_best": 100,
+        "mixed_gap_pp": 45,
+        "react_avg": 55,
+        "react_best": 78,
+        "status": "complete",
+        "task": "Look",
+        "tuning_average_gap_pp": 24,
+        "tuning_average_relative_pct": 33.33,
+        "tuning_avg": 72,
+        "tuning_best": 78,
+        "tuning_best_gap_pp": 22,
+        "tuning_best_relative_pct": 28.21
+      }
+    },
+    "Pick": {
+      "faults": {
+        "avg": {
+          "quote": 66,
+          "source": 65,
+          "status": "changed",
+          "values": {
+            "average_gap_pp": null,
+            "best_gap_pp": 0,
+            "ltc_avg": 89,
+            "ltc_best": 92,
+            "mixed_gap_pp": null,
+            "react_avg": null,
+            "react_best": 92,
+            "status": "needs_review",
+            "task": "Pick",
+            "tuning_average_gap_pp": 6,
+            "tuning_average_relative_pct": 7.23,
+            "tuning_avg": 83,
+            "tuning_best": 92,
+            "tuning_best_gap_pp": 0,
+            "tuning_best_relative_pct": 0
+          }
+        },
+        "best": {
+          "quote": 93,
+          "source": 92,
+          "status": "changed",
+          "values": {
+            "average_gap_pp": 24,
+            "best_gap_pp": null,
+            "ltc_avg": 89,
+            "ltc_best": 92,
+            "mixed_gap_pp": 27,
+            "react_avg": 65,
+            "react_best": null,
+            "status": "needs_review",
+            "task": "Pick",
+            "tuning_average_gap_pp": 6,
+            "tuning_average_relative_pct": 7.23,
+            "tuning_avg": 83,
+            "tuning_best": 92,
+            "tuning_best_gap_pp": 0,
+            "tuning_best_relative_pct": 0
+          }
+        }
+      },
+      "links": {
+        "ltc_avg": "https://arxiv.org/html/2310.01444v3#S4.T1.fig1.2.1.10.2",
+        "ltc_best": "https://arxiv.org/html/2310.01444v3#S4.T1.fig1.2.1.11.2",
+        "react_avg": "https://arxiv.org/html/2310.01444v3#S4.T1.fig1.2.1.2.2",
+        "react_best": "https://arxiv.org/html/2310.01444v3#S4.T1.fig1.2.1.3.2",
+        "tuning_avg": "https://arxiv.org/html/2310.01444v3#S4.T1.fig1.2.1.8.2",
+        "tuning_best": "https://arxiv.org/html/2310.01444v3#S4.T1.fig1.2.1.9.2",
+        "yao_avg": "https://arxiv.org/html/2210.03629v3#S4.T4.fig1.1.1.3.2",
+        "yao_best": "https://arxiv.org/html/2210.03629v3#S4.T4.fig1.1.1.4.2"
+      },
+      "values": {
+        "average_gap_pp": 24,
+        "best_gap_pp": 0,
+        "ltc_avg": 89,
+        "ltc_best": 92,
+        "mixed_gap_pp": 27,
+        "react_avg": 65,
+        "react_best": 92,
+        "status": "complete",
+        "task": "Pick",
+        "tuning_average_gap_pp": 6,
+        "tuning_average_relative_pct": 7.23,
+        "tuning_avg": 83,
+        "tuning_best": 92,
+        "tuning_best_gap_pp": 0,
+        "tuning_best_relative_pct": 0
+      }
+    },
+    "Pick 2": {
+      "faults": {
+        "avg": {
+          "quote": 25,
+          "source": 24,
+          "status": "changed",
+          "values": {
+            "average_gap_pp": null,
+            "best_gap_pp": 35,
+            "ltc_avg": 67,
+            "ltc_best": 76,
+            "mixed_gap_pp": null,
+            "react_avg": null,
+            "react_best": 41,
+            "status": "needs_review",
+            "task": "Pick 2",
+            "tuning_average_gap_pp": 59,
+            "tuning_average_relative_pct": 737.5,
+            "tuning_avg": 8,
+            "tuning_best": 24,
+            "tuning_best_gap_pp": 52,
+            "tuning_best_relative_pct": 216.67
+          }
+        },
+        "best": {
+          "quote": 42,
+          "source": 41,
+          "status": "changed",
+          "values": {
+            "average_gap_pp": 43,
+            "best_gap_pp": null,
+            "ltc_avg": 67,
+            "ltc_best": 76,
+            "mixed_gap_pp": 52,
+            "react_avg": 24,
+            "react_best": null,
+            "status": "needs_review",
+            "task": "Pick 2",
+            "tuning_average_gap_pp": 59,
+            "tuning_average_relative_pct": 737.5,
+            "tuning_avg": 8,
+            "tuning_best": 24,
+            "tuning_best_gap_pp": 52,
+            "tuning_best_relative_pct": 216.67
+          }
+        }
+      },
+      "links": {
+        "ltc_avg": "https://arxiv.org/html/2310.01444v3#S4.T1.fig1.2.1.10.7",
+        "ltc_best": "https://arxiv.org/html/2310.01444v3#S4.T1.fig1.2.1.11.7",
+        "react_avg": "https://arxiv.org/html/2310.01444v3#S4.T1.fig1.2.1.2.7",
+        "react_best": "https://arxiv.org/html/2310.01444v3#S4.T1.fig1.2.1.3.7",
+        "tuning_avg": "https://arxiv.org/html/2310.01444v3#S4.T1.fig1.2.1.8.7",
+        "tuning_best": "https://arxiv.org/html/2310.01444v3#S4.T1.fig1.2.1.9.7",
+        "yao_avg": "https://arxiv.org/html/2210.03629v3#S4.T4.fig1.1.1.3.7",
+        "yao_best": "https://arxiv.org/html/2210.03629v3#S4.T4.fig1.1.1.4.7"
+      },
+      "values": {
+        "average_gap_pp": 43,
+        "best_gap_pp": 35,
+        "ltc_avg": 67,
+        "ltc_best": 76,
+        "mixed_gap_pp": 52,
+        "react_avg": 24,
+        "react_best": 41,
+        "status": "complete",
+        "task": "Pick 2",
+        "tuning_average_gap_pp": 59,
+        "tuning_average_relative_pct": 737.5,
+        "tuning_avg": 8,
+        "tuning_best": 24,
+        "tuning_best_gap_pp": 52,
+        "tuning_best_relative_pct": 216.67
+      }
+    }
+  }
+};
+
+'use strict';
+
+// Compare a structured claim with a fixed pair of published integer scores.
+// Keep the fraction exact until rounding to the precision the writer supplied.
+function checkDraft(raw, unit, row, mode, aggregation) {
+  const text = raw.replace(/[０-９．％]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).trim();
+  const match = /^(\d{1,6})(?:\.(\d{1,2}))?(?:\s*(%|个百分点))?$/.exec(text);
+  if (!text) return {kind:'empty', message:'填入稿件中的数字，试试 13 或 16.67。'};
+  if (!match) return {kind:'invalid', message:'请填一个非负数，最多六位整数、两位小数。'};
+  if (match[3] && match[3] !== (unit === 'pp' ? '个百分点' : '%')) {
+    return {kind:'invalid', message:'输入和所选单位不同。请只填数字，或切换单位。'};
+  }
+  const digits = (match[2] || '').length;
+  const scale = 10 ** digits;
+  const value = Number(match[1] + (match[2] || ''));
+  const matches = (numerator, denominator) =>
+    denominator > 0 && Math.floor((2 * numerator * scale + denominator) / (2 * denominator)) === value;
+  const agrees = (stat, inPoints) => {
+    const base = row['tuning_' + stat];
+    const gap = row['ltc_' + stat] - base;
+    return inPoints ? matches(gap, 1) : matches(100 * gap, base);
+  };
+  const points = unit === 'pp';
+  const base = row['tuning_' + mode];
+  const gap = row['ltc_' + mode] - base;
+  const relative = row[mode === 'avg' ? 'tuning_average_relative_pct' : 'tuning_best_relative_pct'];
+  if (!points && base === 0) {
+    return {kind:'undefined', message:'基线为 0，无法计算相对增幅。请选“个百分点”。'};
+  }
+  if (agrees(mode, points)) {
+    const exact = points || value * base === 100 * gap * scale;
+    const precision = ['整数', '一位小数', '两位小数'][digits];
+    const message = gap === 0 ? '这项任务持平，建议写“两者持平”。'
+      : exact ? '与当前两格的复算结果相符。'
+      : '按' + precision + '四舍五入后相符。建议加上“约”。';
+    return {kind:'match', message};
+  }
+  if (agrees(mode, !points)) {
+    return {kind:'unit', message:points
+      ? '这个数对应相对增幅。两项成功率相差 ' + gap + ' 个百分点。'
+      : '这个数是百分点差。相对增幅要除以基线 ' + base + '%，约为 ' + relative.toFixed(2) + '%。'};
+  }
+  if (agrees(mode === 'avg' ? 'best' : 'avg', points)) {
+    return {kind:'stat', message:'这个数与' + (mode === 'avg' ? '最佳值' : '均值') + '相符。请核对稿件写的是哪种统计量。'};
+  }
+  if (points && aggregation && matches(Math.round(100 * aggregation.equal_gap_pp), 100)) {
+    return {kind:'aggregation', message:'这个数符合六项等权平均。引用 All 列时应写 ' + gap + ' 个百分点。'};
+  }
+  if (aggregation && !points && value === 12 * scale) {
+    return {kind:'different', message:'仅凭表中整数无法还原引言的 12%。最佳值和均值都相差 13 个百分点。'};
+  }
+  return {kind:'different', message:gap === 0 ? '两项成功率相同，这个任务没有提高。'
+    : '按所选条件无法复算。' + (base < 20 ? '基线只有 ' + base + '%，相对变化会很大。'
+      : '请核对任务名称、统计量和单位。')};
+}
+
+if (typeof module !== 'undefined') module.exports = checkDraft;
+
+'use strict';
+
+// The published data comes from the same SQL that runs in the case directory.
+const id = key => document.getElementById(key);
+const source = `https://github.com/cai-56/AVA/blob/${audit.revision}/examples/industry-cases/paper-citation-audit`;
+const tasks = ['All', 'Pick', 'Clean', 'Heat', 'Cool', 'Look', 'Pick 2'];
+const views = ['compare', 'misquote', 'timeline'];
+const nav = [...document.querySelectorAll('nav a')];
+const labels = ['核对数字', '模拟错引', '回放公告'];
+const icon = name => `<svg aria-hidden="true" class="icon"><use href="#${name}"/></svg>`;
+const link = (url, text) => `<a target="_blank" rel="noopener noreferrer" href="${url}">${text}${icon('out')}</a>`;
+const signed = n => n > 0 ? `+${n}` : String(n);
+const baseline = 'ReAct-Tuning';
+const intro = [id('headline').innerHTML, id('lead').innerHTML];
+let view, task, second, altered;
+let copyTimer;
+let draft = '12', unit = 'pct';
+
+function readSelection() {
+  const [section, mode, row, state] = location.hash.slice(1).split('/');
+  view = views.includes(section) ? section : 'compare';
+  task = tasks.find(name => name.replace(' ', '-') === row) || 'All';
+  second = view === 'timeline' ? mode === 'latest' : mode === 'avg';
+  altered = state !== 'clean';
+  render();
+  if (state === 'mean' && !id('aggregate').hidden) {
+    id('aggregate').open = true;
+    requestAnimationFrame(() => id('aggregate').scrollIntoView({block:'center'}));
+  }
+}
+
+function update() {
+  const mode = view === 'timeline' ? (second ? 'latest' : 'past') : (second ? 'avg' : 'best');
+  const tail = view === 'timeline' ? '' : '/' + task.replace(' ', '-') + (view === 'misquote' && !altered ? '/clean' : '');
+  history.replaceState(null, '', `#${view}/${mode}${tail}`);
+  render();
+}
+
+function choose(name, focus = false) {
+  task = name;
+  update();
+  if (focus) id('rows').querySelector('[aria-pressed=true]').focus({preventScroll:true});
+}
+
+function drawRows(mode) {
+  const mismatch = view === 'misquote';
+  const list = id('rows');
+  id('legend').innerHTML = mismatch ?
+    '<div class="grid fault"><span>任务</span><span>原表</span><span>转载副本</span><span>来源核对</span></div>' :
+    '<div class="grid"><span>任务</span><span></span><span class="dot">LTC</span><span class="dot orange">ReAct-Tuning</span><span>差值</span></div>';
+  list.replaceChildren();
+  tasks.forEach((name, i) => {
+    const {values, faults} = audit.tasks[name];
+    const active = name === task;
+    const button = document.createElement('button');
+    button.className = mismatch ? 'grid fault' : 'grid';
+    button.setAttribute('aria-pressed', String(active));
+    button.tabIndex = active ? 0 : -1;
+    const stat = second ? '均值' : '最佳';
+    if (mismatch) {
+      const pair = faults[mode];
+      const changed = active && altered;
+      const quote = changed ? pair.quote : pair.source;
+      const status = changed ? '有差异' : '相符';
+      button.classList.toggle('changed', changed);
+      button.innerHTML = `<span>${name}</span><span>${pair.source}%</span><span>${quote}%</span><strong>${status}</strong>`;
+      button.setAttribute('aria-label', `${name} ${stat}，原表 ${pair.source}%，转载副本 ${quote}%，${status}`);
+    } else {
+      const ltc = values['ltc_' + mode], base = values['tuning_' + mode];
+      const gap = second ? values.tuning_average_gap_pp : values.tuning_best_gap_pp;
+      button.innerHTML = `<span>${name}</span><span aria-hidden="true" class="bars"><i><b style="width:${ltc}%"></b></i><i><b style="width:${base}%"></b></i></span>
+        <span>${ltc}%</span><span>${base}%</span><strong>${signed(gap)}</strong>`;
+      button.setAttribute('aria-label', `${name} ${stat}，LTC ${ltc}%，${baseline} ${base}%，相差 ${gap} 个百分点`);
+    }
+    button.addEventListener('click', () => choose(name, true));
+    button.addEventListener('keydown', event => {
+      const next = {ArrowDown:i+1, ArrowUp:i-1, Home:0, End:tasks.length-1}[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      if (tasks[next]) choose(tasks[next], true);
+    });
+    list.append(button);
+  });
+}
+
+function showAggregation(mode) {
+  const a = audit.aggregation[mode];
+  const gaps = tasks.slice(1).map(t => audit.tasks[t].values[second ? 'tuning_average_gap_pp' : 'tuning_best_gap_pp']);
+  id('contrast').textContent = `${a.reported_gap_pp} 与 ${a.equal_gap_pp.toFixed(2)} 个百分点`;
+  id('difference').innerHTML = `
+    <table>
+      <caption>三次试验的${second ? '均值' : '最佳值'} · 两种汇总方式</caption>
+      <thead><tr><th scope="col">取值方式</th><th scope="col">LTC</th><th scope="col">ReAct-Tuning</th><th scope="col">差值<br>（百分点）</th></tr></thead>
+      <tbody><tr><th scope="row">原表 All</th><td>${a.reported_ltc}%</td><td>${a.reported_tuning}%</td><td>${a.reported_gap_pp}</td></tr>
+      <tr><th scope="row">六项等权</th><td>${a.equal_ltc.toFixed(2)}%</td><td>${a.equal_tuning.toFixed(2)}%</td><td>${a.equal_gap_pp.toFixed(2)}</td></tr></tbody>
+    </table>
+    <p class="worked">（${gaps.join(' + ')}）÷ ${a.tasks} ≈ ${a.equal_gap_pp.toFixed(2)} 个百分点</p>`;
+}
+
+function checkCurrent(mode) {
+  const {values} = audit.tasks[task];
+  const decision = checkDraft(draft, unit, values, mode, task === 'All' ? audit.aggregation[mode] : null);
+  const verdict = id('verdict');
+  const label = {match:'相符', unit:'核对单位', stat:'核对统计量', aggregation:'核对汇总方式',
+    different:'待核对', invalid:'检查输入', empty:'待输入', undefined:'无法计算'};
+  verdict.dataset.kind = decision.kind;
+  verdict.querySelector('b').textContent = label[decision.kind];
+  verdict.querySelector('span').textContent = decision.message;
+  id('draft').setAttribute('aria-invalid', String(decision.kind === 'invalid'));
+  id('useResult').textContent = decision.kind === 'match' ? '重填 12%' : '用复算值';
+}
+
+function compare(mode) {
+  id('headline').innerHTML = intro[0];
+  id('lead').innerHTML = intro[1];
+  id('chartTitle').textContent = 'ALFWorld 成功率';
+  id('hint').innerHTML = '点选一行核对数字。差值以百分点计，All 取论文总成绩。';
+  const {values, links} = audit.tasks[task];
+  const ltc = values['ltc_' + mode], base = values['tuning_' + mode];
+  const gap = second ? values.tuning_average_gap_pp : values.tuning_best_gap_pp;
+  const relative = second ? values.tuning_average_relative_pct : values.tuning_best_relative_pct;
+  const name = task === 'All' ? '总成绩' : task + ' 任务';
+  id('detail').innerHTML = `
+    <h2>${name} · ${second ? '均值' : '最佳值'}</h2>
+    <div class="big">${signed(gap)}<span>个百分点</span></div>
+    <p class="formula">${ltc}% − ${base}%</p>
+    <div class="metric"><span>相对增幅 <b>${relative.toFixed(2)}%</b></span><span>${gap} ÷ ${base} × 100%</span></div>
+    <div class="draft-line">
+      <label for="draft">稿件增幅</label>
+      <input type="text" id="draft" aria-label="稿件中的增幅" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="verdict">
+      <select id="unit" aria-label="增幅单位"><option value="pct">%（相对）</option><option value="pp">个百分点</option></select>
+      <button id="useResult"></button>
+    </div>
+    <p id="verdict" role="status" aria-atomic="true"><b></b><span></span></p>
+    <div class="sourceLinks">${link(links['ltc_'+mode], 'LTC 原表')}${link(links['tuning_'+mode], '微调基线原表')}</div>`;
+  const field = id('draft'), select = id('unit');
+  field.value = draft;
+  select.value = unit;
+  field.oninput = () => { draft = field.value; checkCurrent(mode); };
+  select.onchange = () => { unit = select.value; checkCurrent(mode); };
+  id('useResult').onclick = () => {
+    if (id('verdict').dataset.kind === 'match') {
+      draft = '12';
+      unit = select.value = 'pct';
+    } else {
+      draft = unit === 'pp' ? String(gap) : relative.toFixed(2);
+    }
+    field.value = draft;
+    checkCurrent(mode);
+  };
+  checkCurrent(mode);
+  if (task === 'All') showAggregation(mode);
+  id('caption').textContent = '建议写法';
+  const setting = task === 'All' ? '在 ALFWorld 上' : `在 ALFWorld 的 ${task} 任务上`;
+  const change = gap === 0 ? '两者持平' : `相差 ${gap} 个百分点，相对增幅约为 ${relative.toFixed(2)}%`;
+  id('sentence').textContent = `据 Wang 等人表 1，${setting}，基于 Llama-7B 微调的 LTC 和 ReAct-Tuning 在三次试验中的${second ? '平均' : '最佳'}成功率分别为 ${ltc}% 和 ${base}%，${change}。`;
+  id('sourceNote').innerHTML = 'Wang 表 1 · ' + link(source + '/queries/08-agent-baseline-comparison.sql', 'AVA 差值查询') + ' · ' + link('https://cai-56.github.io/AVA/demo.html', '全部 35 个差值');
+}
+
+function misquote(mode) {
+  id('headline').innerHTML = '错引 <em>1</em> 个数，影响多大？';
+  id('lead').innerHTML = 'Wang 表 1 转载了 Yao 表 3 的两行 ReAct 成绩。选一个任务，每次只改转载副本的一格，核查用到它的结论。';
+  id('chartTitle').textContent = 'ReAct 转载核对';
+  id('hint').textContent = '原版 ReAct 取六套提示的成绩。每次切换任务，其他行恢复原值。';
+  const {values, links, faults} = audit.tasks[task];
+  const trial = faults[mode], row = altered ? trial.values : values;
+  const stat = second ? '均值' : '最佳值';
+  const changed = row.status === 'needs_review';
+  const invalid = [row.best_gap_pp, row.average_gap_pp, row.mixed_gap_pp].filter(x => x === null).length;
+  const naive = row['ltc_' + mode] - trial.quote;
+  const verified = second ? values.average_gap_pp : values.best_gap_pp;
+  const control = second ? row.tuning_average_gap_pp : row.tuning_best_gap_pp;
+  const display = changed ? `${trial.source}% → ${trial.quote}%` : `${trial.source}% = ${trial.source}%`;
+  const message = changed
+    ? `直接相减会得到 ${row['ltc_' + mode]} − ${trial.quote} = ${naive}，正确差值为 ${verified} 个百分点。${second ? '均值对均值、最佳对均值的差值' : '最佳对最佳的差值'}已留空。`
+    : `原表和转载值相符。用 LTC 的${stat}减去 ReAct 的${stat}，差值为 ${verified} 个百分点。`;
+  id('detail').innerHTML = `
+    <h2>${task} · ${stat} · ${changed ? '模拟错引' : '已还原'}</h2>
+    <div class="big status ${changed ? 'warning' : ''}">${display}</div>
+    <div class="state">${changed ? trial.status : 'match'} · ${row.status}</div>
+    <div class="metric"><span>留空的差值 <b>${invalid} 项</b></span><span>该任务共 5 项</span></div>
+    <p>${message}${control ? '与微调基线仍相差 ' + control + ' 个百分点。' : '与微调基线仍然打平。'}</p>
+    <button id="repair">${changed ? '还原转载值' : '模拟错引'}</button>
+    <div class="sourceLinks">${link(links['yao_'+mode], 'Yao 原表')}${link(links['react_'+mode], 'Wang 转载位置')}</div>`;
+  id('repair').onclick = () => {
+    altered = !altered;
+    update();
+    id('repair').focus({preventScroll:true});
+  };
+  id('caption').textContent = '核查记录';
+  id('sentence').textContent = `${task} 的 ReAct ${stat}在原表中为 ${trial.source}%。${changed ? `将测试副本改成 ${trial.quote}% 后，AVA 标出这处差异，暂停计算依赖它的 ${invalid} 个差值。` : `转载副本已恢复为 ${trial.source}%，相应差值可以重新计算。`}真实论文中的 14 处转载值均与原表相符。`;
+  id('sourceNote').innerHTML = '回放 14 次独立测试 · ' + link(source + '/queries/07-agent-baseline-source.sql', '来源查询') + ' · ' + link(source + '/queries/08-agent-baseline-comparison.sql', '差值查询');
+}
+
+function timeline() {
+  const {notice, coverage, paper} = audit;
+  id('headline').innerHTML = '换个日期，结论会变吗？';
+  id('lead').textContent = `三篇论文的 ${coverage.reference_rows} 条书目中，${coverage.body_located_rows} 条能定位到正文。固定 2019 年论文的第 10 条书目，回看两个核查日能查到的公告。`;
+  id('chartTitle').textContent = '期刊公告时间线';
+  id('legend').textContent = '切换核查日，比较同一 DOI 的公告状态。';
+  const date = second ? notice.after_date : notice.before_date;
+  const status = second ? notice.after_status : notice.before_status;
+  const events = second ? notice.after_notice_events : notice.before_notice_events;
+  const retracted = status === 'retracted';
+  const description = retracted ? '被引论文已撤稿' : '期刊已发关切声明';
+  id('history').innerHTML = notice.after_notice_events.map(ev => {
+    const visible = events.some(e => e.record_id === ev.record_id);
+    const title = ev.notice_type === 'Retraction' ? '正式撤稿公告' : '期刊关切声明';
+    return `<div class="event ${visible ? '' : 'later'}">
+      <time>${ev.notice_date}</time><span>  ·  ${visible ? '已发布' : '当时尚未发布'}</span>
+      <h3>${link('https://doi.org/'+ev.notice_doi, title)}</h3>
+      <p>Retraction Watch 记录 ${ev.record_id}</p>
+    </div>`;
+  }).join('');
+  id('hint').innerHTML = '被引论文 DOI · ' + link('https://doi.org/'+notice.doi, notice.doi);
+  id('detail').innerHTML = `
+    <h2>核查日 · ${date}</h2>
+    <div class="big status ${retracted ? 'warning' : ''}">${description}</div>
+    <div class="state">${status}</div>
+    <div class="metric"><span>当时可见 <b>${events.length} 份公告</b></span></div>
+    <p>${retracted ? '回到 2019 年论文引言，作者引用这项工作是为了举例说明既有研究的撤稿情况。判断引用是否恰当，还要读上下文。' : '此时只能查到关切声明。将核查日切换到第二个日期，可见此后新增的正式撤稿公告。'}</p>
+    <div class="sourceLinks">${link(paper.citing_paragraph_url, '引言段落')}${link(paper.reference_entry_url, paper.reference_label)}</div>`;
+  id('caption').textContent = '核查记录';
+  id('sentence').textContent = `截至 ${date}，${description}。${retracted ? '正式撤稿日期为 ' + notice.after_first_retraction + '。' : '截至该日尚无正式撤稿公告。'}2019 年论文的第 10 条参考文献指向该研究，在引言中出现 ${notice.body_xref_count} 次。`;
+  id('sourceNote').innerHTML = 'Retraction Watch · 2026-12-02 快照 · ' + link(source + '/WALKTHROUGH.md', '查看核查清单');
+}
+
+function render() {
+  const index = views.indexOf(view);
+  nav.forEach((a, i) => i === index ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
+  const dated = view === 'timeline';
+  const mode = second ? 'avg' : 'best';
+  id('switch').setAttribute('aria-label', dated ? '核查日' : '统计量');
+  id('first').textContent = dated ? audit.notice.before_date : '最佳值';
+  id('second').textContent = dated ? audit.notice.after_date : '均值';
+  id('first').setAttribute('aria-pressed', String(!second));
+  id('second').setAttribute('aria-pressed', String(second));
+  id('rows').hidden = dated;
+  id('history').hidden = !dated;
+  id('jump').hidden = view !== 'compare';
+  id('aggregate').hidden = view !== 'compare' || task !== 'All';
+  if (id('aggregate').hidden) id('aggregate').open = false;
+  if (!dated) drawRows(mode);
+  [compare, misquote, timeline][index](mode);
+  document.title = `${labels[index]} · 投稿前的论文引用核查`;
+  const next = (index + 1) % views.length;
+  id('next').href = '#' + views[next];
+  id('next').innerHTML = (next ? '下一步，' : '返回') + labels[next] + icon('arrow');
+  clearTimeout(copyTimer);
+  id('copyText').querySelector('span').textContent = '复制文字';
+}
+
+id('first').onclick = () => { second = false; update(); };
+id('second').onclick = () => { second = true; update(); };
+id('jump').onclick = () => {
+  id('draft').focus({preventScroll:true});
+  id('draft').select();
+  id('draft').scrollIntoView({block:'center'});
+};
+id('howTo').onclick = () => {
+  id('reproduce').open = true;
+  id('reproduce').querySelector('summary').focus();
+  id('reproduce').scrollIntoView({block:'start'});
+};
+id('copyText').onclick = async () => {
+  const p = id('sentence');
+  const sentence = p.textContent;
+  const label = id('copyText').querySelector('span');
+  try {
+    await navigator.clipboard.writeText(sentence);
+    if (p.textContent !== sentence) return;
+    label.textContent = '已复制';
+  } catch {
+    if (p.textContent !== sentence) return;
+    const range = document.createRange();
+    range.selectNodeContents(p);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    label.textContent = '已选中，请手动复制';
+  }
+  clearTimeout(copyTimer);
+  copyTimer = setTimeout(() => { label.textContent = '复制文字'; }, 3000);
+};
+for (const anchor of document.querySelectorAll('a[href^="https:"]')) {
+  anchor.target = '_blank';
+  anchor.rel = 'noopener noreferrer';
+}
+window.addEventListener('hashchange', () => {readSelection(); window.scrollTo(0,0);});
+readSelection();
+id('interactive').hidden = false;
+</script>
+</body>
+</html>
