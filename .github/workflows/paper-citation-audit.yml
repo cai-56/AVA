@@ -1,5 +1,5 @@
 name: Paper citation audit
-run-name: "AVA | PR 1142 | case 6df760d"
+run-name: "AVA | PR 1142 | case 676a7f2"
 
 on:
   push:
@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 env:
-  SOURCE_SHA: 6df760d5b3d17cdc3c7f0f23b2d99d80dd643a30
+  SOURCE_SHA: 676a7f2af83da2581a507978c84d54962d41d9fe
   CASE_DIR: examples/industry-cases/paper-citation-audit
 
 jobs:
@@ -53,7 +53,7 @@ jobs:
       - name: Check the downloadable archive and original demo against the submitted files
         run: |
           python checks/audit-checks/verify_bundle.py submitted checks/docs
-          unzip -q checks/docs/paper-citation-audit-6df760d.zip
+          unzip -q checks/docs/paper-citation-audit-676a7f2.zip
           mv paper-citation-audit sample
           node --check checks/docs/app.js
           node --check checks/docs/records.js
@@ -63,17 +63,24 @@ jobs:
         run: |
           python checks/audit-checks/build_offline.py "$RUNNER_TEMP/offline.html"
           cmp checks/docs/offline.html "$RUNNER_TEMP/offline.html"
-      - name: Install AVA and the document parsers
+      - name: Verify an unpacked copy with CRLF line endings
+        run: |
+          cp -R sample "$RUNNER_TEMP/crlf"
+          python - <<'PY'
+          from pathlib import Path
+          import os
+          for path in (Path(os.environ['RUNNER_TEMP']) / 'crlf').rglob('*'):
+              if path.is_file():
+                  path.write_bytes(path.read_bytes().replace(b'\r\n', b'\n').replace(b'\n', b'\r\n'))
+          PY
+          node "$RUNNER_TEMP/crlf/verify.mjs"
+      - name: Install AVA
         env:
           VERSION: ${{ matrix.ava }}
         run: |
           npm install --no-fund --no-audit --prefix sample/.ava-runtime --no-save --package-lock=false "@antv/ava@$VERSION"
           test "$(node -p "require('./sample/.ava-runtime/node_modules/@antv/ava/package.json').version")" = "$VERSION"
           echo "AVA_CLI=$GITHUB_WORKSPACE/sample/.ava-runtime/node_modules/@antv/ava/lib/cli/index.js" >> "$GITHUB_ENV"
-          python -m pip install -r sample/evidence/requirements.txt
-      - name: Test evidence retrieval and table selection
-        working-directory: sample
-        run: python -m unittest -v test_arxiv_tables test_evidence_retrieval
       - name: Run AVA on the bundled cases and boundary tests
         working-directory: sample
         run: |

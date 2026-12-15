@@ -9,9 +9,9 @@
   <title>投稿前的论文引用核查 · AVA 案例</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./style.css?v=3">
-  <script defer src="./records.js?v=3"></script>
+  <script defer src="./records.js?v=4"></script>
   <script defer src="./claim.js?v=2"></script>
-  <script defer src="./app.js?v=3"></script>
+  <script defer src="./app.js?v=4"></script>
 </head>
 <body>
 <svg aria-hidden="true" style="display:none" xmlns="http://www.w3.org/2000/svg">
@@ -34,7 +34,7 @@
       <a href="#misquote"><small>02</small>模拟错引</a>
       <a href="#timeline"><small>03</small>回放公告</a>
     </nav>
-    <a class="download" href="./paper-citation-audit-6df760d.zip" download>
+    <a class="download" href="./paper-citation-audit-676a7f2.zip" download>
       <svg class="icon" aria-hidden="true" viewBox="0 0 20 20"><path d="M10 2v10m-4-4 4 4 4-4M3 12v5h14v-5"/></svg>
       下载案例<span> ZIP</span>
     </a>
@@ -49,7 +49,7 @@
   </div>
   <noscript>
     <p>91% 与 78% 相差 13 个百分点，相对增幅约 16.67%。启用 JavaScript 可以切换比较条件。</p>
-    <p><a href="https://github.com/cai-56/AVA/blob/6c3705b7a47e9d130c99fb895944ed59f0c7e390/audit-checks/README.md">阅读逐项核查报告</a></p>
+    <p><a href="https://github.com/cai-56/AVA/blob/checks/paper-citation-audit/audit-checks/README.md">阅读逐项核查报告</a></p>
   </noscript>
   <section id="interactive" hidden aria-label="案例分析">
     <div class="split">
@@ -77,7 +77,7 @@
       <summary>为什么不能用六项平均代替 All？ <span id="contrast"></span></summary>
       <div id="difference"></div>
       <p>All 是论文单列的总成绩。给每类任务相同权重，回答的是“平均每类相差多少”。只凭表中取整后的百分数，无法确定原始权重或还原每次试验。引用总成绩时请直接读 All 列。</p>
-      <p>独立复算时，先把六个分项的差值相加，再除以 6，最后保留两位小数。AVA 对同一份 CSV 执行<a href="./aggregate.sql" download>补充查询</a>，用 Python 分别加总两行再相减核对。<button id="howTo">查看运行步骤</button></p>
+      <p>独立复算时，先把六个分项的差值相加，再除以 6，最后保留两位小数。AVA 对同一份 CSV 执行<a href="./aggregate.sql" download>汇总查询</a>，用 Python 分别加总两行再相减核对。<button id="howTo">查看运行步骤</button></p>
     </details>
     <details id="doiReview" hidden>
       <summary>书目缺 DOI，先查哪一条？ <span id="shortlist"></span></summary>
@@ -103,16 +103,16 @@
   <section class="extras" aria-label="复现与署名">
     <details id="reproduce">
       <summary>怎样在自己的电脑上复跑？</summary>
-      <p>此页使用 AVA 已执行的查询结果。试填只比较表 1 中选定的两项成绩，按输入的小数位四舍五入，最多两位。数字在浏览器内处理，不上传。下载 <a href="./paper-citation-audit-6df760d.zip" download>案例 ZIP</a>（<a href="https://github.com/cai-56/AVA/blob/052422b99f0a0b8b7a23d4d362ed423ca45bec1c/docs/paper-citation-audit-6df760d.zip">GitHub 备用下载</a>），解压后进入 <code>paper-citation-audit</code> 文件夹。安装 Node.js 22.13 或更高版本，执行两条命令，无需模型密钥。</p>
+      <p>此页使用 AVA 已执行的查询结果。试填只比较表 1 中选定的两项成绩，按输入的小数位四舍五入，最多两位。数字在浏览器内处理，不上传。下载 <a href="./paper-citation-audit-676a7f2.zip" download>案例 ZIP</a>（<a href="https://github.com/cai-56/AVA/blob/checks/paper-citation-audit/docs/paper-citation-audit-676a7f2.zip">GitHub 备用下载</a>），解压后进入 <code>paper-citation-audit</code> 文件夹。安装 Node.js 22.13 或更高版本，执行两条命令，无需模型密钥。</p>
       <p>在 Windows PowerShell 中，可将 <code>npm</code> 换成 <code>npm.cmd</code>。</p>
       <pre>npm install --prefix .ava-runtime --no-save --package-lock=false @antv/ava@4.0.2
 node verify.mjs --ava-cli .ava-runtime/node_modules/@antv/ava/lib/cli/index.js</pre>
-      <p>核对日志中的 10 组 <code>AVA verified</code>。完整的 14 次模拟错引使用单独的<a href="https://github.com/cai-56/AVA/blob/6c3705b7a47e9d130c99fb895944ed59f0c7e390/audit-checks/README.md">复算脚本和报告</a>。外部全文与百万条引用数据按说明另行获取。</p>
-      <p>另做六项平均实验时，将 <a href="./aggregate.sql" download>aggregate.sql</a> 下载到上述目录。运行第一行，将后两行的 <code>DATASET_ID</code> 替换为返回的 <code>datasetId</code>，再依次运行。此查询为演示页补充材料，未放入参赛 ZIP。</p>
+      <p>核对日志中的 10 组 <code>AVA verified</code>。完整的 14 次模拟错引使用单独的<a href="https://github.com/cai-56/AVA/blob/checks/paper-citation-audit/audit-checks/README.md">复算脚本和报告</a>。百万条引用数据按说明另行获取。<a href="https://cai-56.github.io/AVA/paper-citation-audit-6df760d.zip">早期研究版</a>单独保留了全文检索与模型评测，相关的 <a href="https://github.com/cai-56/AVA/actions/runs/49464995096">27 项 Python 测试</a>仅对应研究版。</p>
+      <p>正式包已含六项平均的查询，也可<a href="./aggregate.sql" download>单独下载这条 SQL</a>。若要查看明细，在解压目录运行第一行，将后两行的 <code>DATASET_ID</code> 替换为返回的 <code>datasetId</code>，再依次运行。</p>
       <pre>node .ava-runtime/node_modules/@antv/ava/lib/cli/index.js source agent-benchmark/sample.csv --engine duckdb
-node .ava-runtime/node_modules/@antv/ava/lib/cli/index.js query DATASET_ID --dsl "@aggregate.sql"
+node .ava-runtime/node_modules/@antv/ava/lib/cli/index.js query DATASET_ID --dsl "@queries/07-task-aggregation.sql"
 node .ava-runtime/node_modules/@antv/ava/lib/cli/index.js dispose DATASET_ID</pre>
-      <p><a href="./demo.html">打开全部 35 个差值</a> · <a href="./demo.html" download="demo.html">另存原版离线演示</a> · <a href="https://github.com/cai-56/AVA/tree/6df760d5b3d17cdc3c7f0f23b2d99d80dd643a30/examples/industry-cases/paper-citation-audit/queries">查看 SQL</a></p>
+      <p><a href="./demo.html">打开全部 35 个差值</a> · <a href="./demo.html" download="demo.html">另存原版离线演示</a> · <a href="https://github.com/cai-56/AVA/tree/676a7f2af83da2581a507978c84d54962d41d9fe/examples/industry-cases/paper-citation-audit/queries">查看 SQL</a></p>
     </details>
     <details id="credit">
       <summary>原始数据、署名与使用范围</summary>
@@ -123,7 +123,7 @@ node .ava-runtime/node_modules/@antv/ava/lib/cli/index.js dispose DATASET_ID</pr
       <p>Koert van Ittersum、Brian Wansink（2013），<a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0078224">Extraverted Children Are More Biased by Bowl Sizes than Introverts</a>，PLOS 原文标注 CC BY，未列版本。</p>
       <p>Daina Kosīte、Laura M. König、Katie De-loyde、Ilse Lee、Emily Pechey、Natasha Clarke、Olivia Maynard、Richard W. Morris、Marcus R. Munafò、Theresa M. Marteau、Paul C. Fletcher、Gareth J. Hollands（2019），<a href="https://link.springer.com/article/10.1186/s12966-019-0826-1">Plate size and food consumption: a pre-registered experimental study in a general population sample</a>，<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。</p>
       <p>Aner Tal、Amir Grinstein、Mirella Kleijnen（2023），<a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0288956">Weighing heavy: Heavy serving dishes increase food serving</a>，<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。</p>
-      <p><a href="https://github.com/cai-56/AVA/blob/6df760d5b3d17cdc3c7f0f23b2d99d80dd643a30/examples/industry-cases/paper-citation-audit/DATA_LICENSES.md">随包材料的公开范围、署名和提取说明</a> · <a href="https://github.com/cai-56/AVA/blob/6df760d5b3d17cdc3c7f0f23b2d99d80dd643a30/LICENSE">代码许可</a></p>
+      <p><a href="https://github.com/cai-56/AVA/blob/676a7f2af83da2581a507978c84d54962d41d9fe/examples/industry-cases/paper-citation-audit/DATA_LICENSES.md">随包材料的公开范围、署名和提取说明</a> · <a href="https://github.com/cai-56/AVA/blob/676a7f2af83da2581a507978c84d54962d41d9fe/LICENSE">代码许可</a></p>
     </details>
   </section>
 </main>

@@ -159,7 +159,7 @@ function compare(mode) {
   const setting = task === 'All' ? '在 ALFWorld 上' : `在 ALFWorld 的 ${task} 任务上`;
   const change = gap === 0 ? '两者持平' : `相差 ${gap} 个百分点，相对增幅约为 ${relative.toFixed(2)}%`;
   id('sentence').textContent = `据 Wang 等人表 1，${setting}，基于 Llama-7B 微调的 LTC 和 ReAct-Tuning 在三次试验中的${second ? '平均' : '最佳'}成功率分别为 ${ltc}% 和 ${base}%，${change}。`;
-  id('sourceNote').innerHTML = 'Wang 表 1 · ' + link(source + '/queries/08-agent-baseline-comparison.sql', 'AVA 差值查询') + ' · ' + link('./demo.html', '全部 35 个差值');
+  id('sourceNote').innerHTML = 'Wang 表 1 · ' + link(source + '/queries/06-agent-baseline-comparison.sql', 'AVA 差值查询') + ' · ' + link('./demo.html', '全部 35 个差值');
 }
 
 function misquote(mode) {
@@ -194,7 +194,7 @@ function misquote(mode) {
   };
   id('caption').textContent = '核查记录';
   id('sentence').textContent = `${task} 的 ReAct ${stat}在原表中为 ${trial.source}%。${changed ? `将测试副本改成 ${trial.quote}% 后，AVA 标出这处差异，暂停计算依赖它的 ${invalid} 个差值。` : `转载副本已恢复为 ${trial.source}%，相应差值可以重新计算。`}真实论文中的 14 处转载值均与原表相符。`;
-  id('sourceNote').innerHTML = '回放 14 次独立测试 · ' + link(source + '/queries/07-agent-baseline-source.sql', '来源查询') + ' · ' + link(source + '/queries/08-agent-baseline-comparison.sql', '差值查询');
+  id('sourceNote').innerHTML = '回放 14 次独立测试 · ' + link(source + '/queries/05-agent-baseline-source.sql', '来源查询') + ' · ' + link(source + '/queries/06-agent-baseline-comparison.sql', '差值查询');
 }
 
 function showIdentifiers() {

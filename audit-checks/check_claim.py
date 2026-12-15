@@ -9,8 +9,8 @@ from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 
 
-SOURCE = "07-agent-baseline-source"
-COMPARE = "08-agent-baseline-comparison"
+SOURCE = "05-agent-baseline-source"
+COMPARE = "06-agent-baseline-comparison"
 TASKS = ("All", "Pick", "Clean", "Heat", "Cool", "Look", "Pick 2")
 AVG, BEST = "ReAct (avg)", "ReAct (best of 6)"
 TUNING = ("ReAct-Tuning (avg)", "ReAct-Tuning (best of 3)")
@@ -108,8 +108,7 @@ def check_misquotes(cli, cells, pairs, comparisons, replays=None):
 
 def check_aggregation(cli, sample, cells):
     """Recalculate the equal-task alternative from the CSV, independently of SQL."""
-    sql = Path(__file__).resolve().parents[1] / "docs" / "aggregate.sql"
-    results, = query(cli, sample, (sql,))
+    results, = query(cli, sample, ("07-task-aggregation",))
     reported = indexed(results, "stat")
     require(set(reported) == {("avg",), ("best",)}, "Both comparisons are required")
 
@@ -168,6 +167,9 @@ def review_identifiers(cli):
         require(result == expected["published_lists"][name], f"Unexpected {name}")
     before = indexed(missing, *keys)
     after = indexed(pending, *keys)
+    require(next(iter(before)) == target, "The highest-priority missing reference changed")
+    require({k: row["body_xref_count"] for k, row in before.items()} == counts,
+            "AVA citation counts do not match the original CSV")
     require(before.keys() == counts.keys(), "Unmatched missing DOI records")
     require(after == {k: v for k, v in before.items() if k != target}, "Unexpected missing DOI changes")
     corrected = []
@@ -267,7 +269,7 @@ def report(revision, cells, comparisons, changes):
         "数据按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 选行整理，"
         f"上表箭头右侧的数值仅用于测试。[完整署名与提取说明]({root}/DATA_LICENSES.md)",
         "",
-        f"在[案例目录]({root}/EVIDENCE.md#快速验收)安装 AVA 后，下载本页旁的 "
+        f"在[案例目录]({root}/README.md#快速验收)安装 AVA 后，下载本页旁的 "
         "[check_claim.py](check_claim.py)，在案例目录执行以下命令。",
         "",
         "```sh",

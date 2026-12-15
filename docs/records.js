@@ -114,7 +114,7 @@ const audit = {
     "reference_entry_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6714429/#CR10",
     "reference_label": "第 10 条参考文献"
   },
-  "revision": "6df760d5b3d17cdc3c7f0f23b2d99d80dd643a30",
+  "revision": "676a7f2af83da2581a507978c84d54962d41d9fe",
   "tasks": {
     "All": {
       "faults": {

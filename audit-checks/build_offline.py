@@ -42,13 +42,13 @@ def build():
     page = page.replace('href="./aggregate.sql" download',
                         f'href="data:text/plain;base64,{sql}" download="aggregate.sql"')
     page = page.replace('href="./demo.html"', f'href="{SITE}demo.html"')
-    bundle, = DOCS.glob("*.zip")
+    bundle = DOCS / "paper-citation-audit-676a7f2.zip"
     with ZipFile(bundle) as archive:
         license_text = archive.read("paper-citation-audit/LICENSE").decode("utf-8")
     page = page.replace(f'href="./{bundle.name}"', f'href="{SITE}{bundle.name}"')
     page = page.replace('<summary>原始数据、署名与使用范围</summary>',
                         '<summary>原始数据、署名与使用范围</summary>'
-                        '<p>三个互动和补充 SQL 可离线使用。原文、代码仓库、完整案例包和原版热力图需联网。</p>')
+                        '<p>三个互动和汇总 SQL 可离线使用。原文、代码仓库、完整案例包和原版热力图需联网。</p>')
     page = page.replace("</main>", f"<details><summary>MIT License</summary><pre>{html.escape(license_text)}</pre></details>\n</main>")
     if 'href="./' in page or '<script defer' in page or f"'sha256-{digest}'" not in page:
         raise ValueError("Offline dependencies changed")

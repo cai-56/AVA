@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="把稿件中的增幅与论文原表对照，区分百分比和百分点，复算总成绩与六项平均的差别，再查转载数值和期刊公告。">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p5GUDLzI4wJGtvLQwfHN2L3+0SSZl1EuY+I//m/FfOw='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; object-src 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nFaLCk2EQCOdUkxHy3QZHI1NPelC6K4jQQlCioRpg+s='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; object-src 'none'; form-action 'none'">
   <title>投稿前的论文引用核查 · AVA 案例</title>
   <link rel="icon" href="data:,">
   <style>:root {
@@ -260,7 +260,7 @@ footer a:hover,#next:hover {text-decoration:underline}
       <a href="#misquote"><small>02</small>模拟错引</a>
       <a href="#timeline"><small>03</small>回放公告</a>
     </nav>
-    <a class="download" href="https://cai-56.github.io/AVA/paper-citation-audit-6df760d.zip" download>
+    <a class="download" href="https://cai-56.github.io/AVA/paper-citation-audit-676a7f2.zip" download>
       <svg class="icon" aria-hidden="true" viewBox="0 0 20 20"><path d="M10 2v10m-4-4 4 4 4-4M3 12v5h14v-5"/></svg>
       下载案例<span> ZIP</span>
     </a>
@@ -275,7 +275,7 @@ footer a:hover,#next:hover {text-decoration:underline}
   </div>
   <noscript>
     <p>91% 与 78% 相差 13 个百分点，相对增幅约 16.67%。启用 JavaScript 可以切换比较条件。</p>
-    <p><a href="https://github.com/cai-56/AVA/blob/6c3705b7a47e9d130c99fb895944ed59f0c7e390/audit-checks/README.md">阅读逐项核查报告</a></p>
+    <p><a href="https://github.com/cai-56/AVA/blob/checks/paper-citation-audit/audit-checks/README.md">阅读逐项核查报告</a></p>
   </noscript>
   <section id="interactive" hidden aria-label="案例分析">
     <div class="split">
@@ -303,7 +303,7 @@ footer a:hover,#next:hover {text-decoration:underline}
       <summary>为什么不能用六项平均代替 All？ <span id="contrast"></span></summary>
       <div id="difference"></div>
       <p>All 是论文单列的总成绩。给每类任务相同权重，回答的是“平均每类相差多少”。只凭表中取整后的百分数，无法确定原始权重或还原每次试验。引用总成绩时请直接读 All 列。</p>
-      <p>独立复算时，先把六个分项的差值相加，再除以 6，最后保留两位小数。AVA 对同一份 CSV 执行<a href="data:text/plain;base64,LS0gQVZBIHNvdXJjZTogYWdlbnQtYmVuY2htYXJrL3NhbXBsZS5jc3YsIER1Y2tEQiBlbmdpbmUuCi0tIEdpdmUgZWFjaCB0YXNrIG9uZSB2b3RlLiBLZWVwIHRoZSBwdWJsaXNoZWQgQWxsIGNvbHVtbiBzZXBhcmF0ZS4KV0lUSCBtZXRob2RzKHN0YXQsIGV4cGVyaW1lbnQsIGJhc2VsaW5lKSBBUyAoCiAgVkFMVUVTICgnYmVzdCcsICdMVEMgKGJlc3Qgb2YgMyknLCAnUmVBY3QtVHVuaW5nIChiZXN0IG9mIDMpJyksCiAgICAgICAgICgnYXZnJywgJ0xUQyAoYXZnKScsICdSZUFjdC1UdW5pbmcgKGF2ZyknKQopLCBwYWlycyBBUyAoCiAgU0VMRUNUIHN0YXQsIHRhc2ssCiAgICBtYXgoc3VjY2Vzc19wY3QpIEZJTFRFUiAoV0hFUkUgcm93X2xhYmVsID0gZXhwZXJpbWVudCkgQVMgbHRjLAogICAgbWF4KHN1Y2Nlc3NfcGN0KSBGSUxURVIgKFdIRVJFIHJvd19sYWJlbCA9IGJhc2VsaW5lKSBBUyB0dW5pbmcKICBGUk9NIG1ldGhvZHMgSk9JTiBkYXRhIE9OIHJvd19sYWJlbCBJTiAoZXhwZXJpbWVudCwgYmFzZWxpbmUpCiAgV0hFUkUgcGFwZXIgPSAnd2FuZycgQU5EIHRhc2sgSU4gKCdBbGwnLCAnUGljaycsICdDbGVhbicsICdIZWF0JywgJ0Nvb2wnLCAnTG9vaycsICdQaWNrIDInKQogIEdST1VQIEJZIHN0YXQsIHRhc2sKICBIQVZJTkcgY291bnQoKikgPSAyIEFORCBjb3VudChESVNUSU5DVCByb3dfbGFiZWwpID0gMgogICAgIEFORCBjb3VudCgqKSBGSUxURVIgKFdIRVJFIHN1Y2Nlc3NfcGN0IEJFVFdFRU4gMCBBTkQgMTAwKSA9IDIKKQpTRUxFQ1Qgc3RhdCwKICBtYXgobHRjKSBGSUxURVIgKFdIRVJFIHRhc2sgPSAnQWxsJykgQVMgcmVwb3J0ZWRfbHRjLAogIG1heCh0dW5pbmcpIEZJTFRFUiAoV0hFUkUgdGFzayA9ICdBbGwnKSBBUyByZXBvcnRlZF90dW5pbmcsCiAgbWF4KGx0YyAtIHR1bmluZykgRklMVEVSIChXSEVSRSB0YXNrID0gJ0FsbCcpIEFTIHJlcG9ydGVkX2dhcF9wcCwKICBjb3VudCgqKSBGSUxURVIgKFdIRVJFIHRhc2sgPD4gJ0FsbCcpIEFTIHRhc2tzLAogIHJvdW5kKGF2ZyhsdGMpIEZJTFRFUiAoV0hFUkUgdGFzayA8PiAnQWxsJyksIDIpIEFTIGVxdWFsX2x0YywKICByb3VuZChhdmcodHVuaW5nKSBGSUxURVIgKFdIRVJFIHRhc2sgPD4gJ0FsbCcpLCAyKSBBUyBlcXVhbF90dW5pbmcsCiAgcm91bmQoYXZnKGx0YyAtIHR1bmluZykgRklMVEVSIChXSEVSRSB0YXNrIDw+ICdBbGwnKSwgMikgQVMgZXF1YWxfZ2FwX3BwCkZST00gcGFpcnMKR1JPVVAgQlkgc3RhdAotLSBXaXRoaG9sZCBhIGNvbXBhcmlzb24gd2hlbiBhIHJlcXVpcmVkIHBhaXIgaXMgbWlzc2luZyBvciBpbnZhbGlkLgpIQVZJTkcgY291bnQoKikgPSA3Ck9SREVSIEJZIHN0YXQ7Cg==" download="aggregate.sql">补充查询</a>，用 Python 分别加总两行再相减核对。<button id="howTo">查看运行步骤</button></p>
+      <p>独立复算时，先把六个分项的差值相加，再除以 6，最后保留两位小数。AVA 对同一份 CSV 执行<a href="data:text/plain;base64,LS0gQVZBIHNvdXJjZTogYWdlbnQtYmVuY2htYXJrL3NhbXBsZS5jc3YsIER1Y2tEQiBlbmdpbmUuCi0tIEdpdmUgZWFjaCB0YXNrIG9uZSB2b3RlLiBLZWVwIHRoZSBwdWJsaXNoZWQgQWxsIGNvbHVtbiBzZXBhcmF0ZS4KV0lUSCBtZXRob2RzKHN0YXQsIGV4cGVyaW1lbnQsIGJhc2VsaW5lKSBBUyAoCiAgVkFMVUVTICgnYmVzdCcsICdMVEMgKGJlc3Qgb2YgMyknLCAnUmVBY3QtVHVuaW5nIChiZXN0IG9mIDMpJyksCiAgICAgICAgICgnYXZnJywgJ0xUQyAoYXZnKScsICdSZUFjdC1UdW5pbmcgKGF2ZyknKQopLCBzY29yZXMgQVMgKAogIFNFTEVDVCB0YXNrLCByb3dfbGFiZWwsIHRyeV9jYXN0KHN1Y2Nlc3NfcGN0IEFTIERFQ0lNQUwoMTIsIDYpKSBBUyBwY3QKICBGUk9NIGRhdGEKICBXSEVSRSBwYXBlciA9ICd3YW5nJyBBTkQgdGFzayBJTiAoJ0FsbCcsICdQaWNrJywgJ0NsZWFuJywgJ0hlYXQnLCAnQ29vbCcsICdMb29rJywgJ1BpY2sgMicpCiksIHBhaXJzIEFTICgKICBTRUxFQ1Qgc3RhdCwgdGFzaywKICAgIG1heChwY3QpIEZJTFRFUiAoV0hFUkUgcm93X2xhYmVsID0gZXhwZXJpbWVudCkgQVMgbHRjLAogICAgbWF4KHBjdCkgRklMVEVSIChXSEVSRSByb3dfbGFiZWwgPSBiYXNlbGluZSkgQVMgdHVuaW5nCiAgRlJPTSBtZXRob2RzIEpPSU4gc2NvcmVzIE9OIHJvd19sYWJlbCBJTiAoZXhwZXJpbWVudCwgYmFzZWxpbmUpCiAgR1JPVVAgQlkgc3RhdCwgdGFzawogIEhBVklORyBjb3VudCgqKSA9IDIgQU5EIGNvdW50KERJU1RJTkNUIHJvd19sYWJlbCkgPSAyCiAgICAgQU5EIGNvdW50KCopIEZJTFRFUiAoV0hFUkUgcGN0IEJFVFdFRU4gMCBBTkQgMTAwKSA9IDIKKQpTRUxFQ1Qgc3RhdCwKICBtYXgobHRjKSBGSUxURVIgKFdIRVJFIHRhc2sgPSAnQWxsJykgQVMgcmVwb3J0ZWRfbHRjLAogIG1heCh0dW5pbmcpIEZJTFRFUiAoV0hFUkUgdGFzayA9ICdBbGwnKSBBUyByZXBvcnRlZF90dW5pbmcsCiAgbWF4KGx0YyAtIHR1bmluZykgRklMVEVSIChXSEVSRSB0YXNrID0gJ0FsbCcpIEFTIHJlcG9ydGVkX2dhcF9wcCwKICBjb3VudCgqKSBGSUxURVIgKFdIRVJFIHRhc2sgPD4gJ0FsbCcpIEFTIHRhc2tzLAogIHJvdW5kKGF2ZyhsdGMpIEZJTFRFUiAoV0hFUkUgdGFzayA8PiAnQWxsJyksIDIpIEFTIGVxdWFsX2x0YywKICByb3VuZChhdmcodHVuaW5nKSBGSUxURVIgKFdIRVJFIHRhc2sgPD4gJ0FsbCcpLCAyKSBBUyBlcXVhbF90dW5pbmcsCiAgcm91bmQoYXZnKGx0YyAtIHR1bmluZykgRklMVEVSIChXSEVSRSB0YXNrIDw+ICdBbGwnKSwgMikgQVMgZXF1YWxfZ2FwX3BwCkZST00gcGFpcnMKR1JPVVAgQlkgc3RhdAotLSBXaXRoaG9sZCBhIGNvbXBhcmlzb24gd2hlbiBhIHJlcXVpcmVkIHBhaXIgaXMgbWlzc2luZyBvciBpbnZhbGlkLgpIQVZJTkcgY291bnQoKikgPSA3Ck9SREVSIEJZIHN0YXQ7Cg==" download="aggregate.sql">汇总查询</a>，用 Python 分别加总两行再相减核对。<button id="howTo">查看运行步骤</button></p>
     </details>
     <details id="doiReview" hidden>
       <summary>书目缺 DOI，先查哪一条？ <span id="shortlist"></span></summary>
@@ -329,19 +329,19 @@ footer a:hover,#next:hover {text-decoration:underline}
   <section class="extras" aria-label="复现与署名">
     <details id="reproduce">
       <summary>怎样在自己的电脑上复跑？</summary>
-      <p>此页使用 AVA 已执行的查询结果。试填只比较表 1 中选定的两项成绩，按输入的小数位四舍五入，最多两位。数字在浏览器内处理，不上传。下载 <a href="https://cai-56.github.io/AVA/paper-citation-audit-6df760d.zip" download>案例 ZIP</a>（<a href="https://github.com/cai-56/AVA/blob/052422b99f0a0b8b7a23d4d362ed423ca45bec1c/docs/paper-citation-audit-6df760d.zip">GitHub 备用下载</a>），解压后进入 <code>paper-citation-audit</code> 文件夹。安装 Node.js 22.13 或更高版本，执行两条命令，无需模型密钥。</p>
+      <p>此页使用 AVA 已执行的查询结果。试填只比较表 1 中选定的两项成绩，按输入的小数位四舍五入，最多两位。数字在浏览器内处理，不上传。下载 <a href="https://cai-56.github.io/AVA/paper-citation-audit-676a7f2.zip" download>案例 ZIP</a>（<a href="https://github.com/cai-56/AVA/blob/checks/paper-citation-audit/docs/paper-citation-audit-676a7f2.zip">GitHub 备用下载</a>），解压后进入 <code>paper-citation-audit</code> 文件夹。安装 Node.js 22.13 或更高版本，执行两条命令，无需模型密钥。</p>
       <p>在 Windows PowerShell 中，可将 <code>npm</code> 换成 <code>npm.cmd</code>。</p>
       <pre>npm install --prefix .ava-runtime --no-save --package-lock=false @antv/ava@4.0.2
 node verify.mjs --ava-cli .ava-runtime/node_modules/@antv/ava/lib/cli/index.js</pre>
-      <p>核对日志中的 10 组 <code>AVA verified</code>。完整的 14 次模拟错引使用单独的<a href="https://github.com/cai-56/AVA/blob/6c3705b7a47e9d130c99fb895944ed59f0c7e390/audit-checks/README.md">复算脚本和报告</a>。外部全文与百万条引用数据按说明另行获取。</p>
-      <p>另做六项平均实验时，将 <a href="data:text/plain;base64,LS0gQVZBIHNvdXJjZTogYWdlbnQtYmVuY2htYXJrL3NhbXBsZS5jc3YsIER1Y2tEQiBlbmdpbmUuCi0tIEdpdmUgZWFjaCB0YXNrIG9uZSB2b3RlLiBLZWVwIHRoZSBwdWJsaXNoZWQgQWxsIGNvbHVtbiBzZXBhcmF0ZS4KV0lUSCBtZXRob2RzKHN0YXQsIGV4cGVyaW1lbnQsIGJhc2VsaW5lKSBBUyAoCiAgVkFMVUVTICgnYmVzdCcsICdMVEMgKGJlc3Qgb2YgMyknLCAnUmVBY3QtVHVuaW5nIChiZXN0IG9mIDMpJyksCiAgICAgICAgICgnYXZnJywgJ0xUQyAoYXZnKScsICdSZUFjdC1UdW5pbmcgKGF2ZyknKQopLCBwYWlycyBBUyAoCiAgU0VMRUNUIHN0YXQsIHRhc2ssCiAgICBtYXgoc3VjY2Vzc19wY3QpIEZJTFRFUiAoV0hFUkUgcm93X2xhYmVsID0gZXhwZXJpbWVudCkgQVMgbHRjLAogICAgbWF4KHN1Y2Nlc3NfcGN0KSBGSUxURVIgKFdIRVJFIHJvd19sYWJlbCA9IGJhc2VsaW5lKSBBUyB0dW5pbmcKICBGUk9NIG1ldGhvZHMgSk9JTiBkYXRhIE9OIHJvd19sYWJlbCBJTiAoZXhwZXJpbWVudCwgYmFzZWxpbmUpCiAgV0hFUkUgcGFwZXIgPSAnd2FuZycgQU5EIHRhc2sgSU4gKCdBbGwnLCAnUGljaycsICdDbGVhbicsICdIZWF0JywgJ0Nvb2wnLCAnTG9vaycsICdQaWNrIDInKQogIEdST1VQIEJZIHN0YXQsIHRhc2sKICBIQVZJTkcgY291bnQoKikgPSAyIEFORCBjb3VudChESVNUSU5DVCByb3dfbGFiZWwpID0gMgogICAgIEFORCBjb3VudCgqKSBGSUxURVIgKFdIRVJFIHN1Y2Nlc3NfcGN0IEJFVFdFRU4gMCBBTkQgMTAwKSA9IDIKKQpTRUxFQ1Qgc3RhdCwKICBtYXgobHRjKSBGSUxURVIgKFdIRVJFIHRhc2sgPSAnQWxsJykgQVMgcmVwb3J0ZWRfbHRjLAogIG1heCh0dW5pbmcpIEZJTFRFUiAoV0hFUkUgdGFzayA9ICdBbGwnKSBBUyByZXBvcnRlZF90dW5pbmcsCiAgbWF4KGx0YyAtIHR1bmluZykgRklMVEVSIChXSEVSRSB0YXNrID0gJ0FsbCcpIEFTIHJlcG9ydGVkX2dhcF9wcCwKICBjb3VudCgqKSBGSUxURVIgKFdIRVJFIHRhc2sgPD4gJ0FsbCcpIEFTIHRhc2tzLAogIHJvdW5kKGF2ZyhsdGMpIEZJTFRFUiAoV0hFUkUgdGFzayA8PiAnQWxsJyksIDIpIEFTIGVxdWFsX2x0YywKICByb3VuZChhdmcodHVuaW5nKSBGSUxURVIgKFdIRVJFIHRhc2sgPD4gJ0FsbCcpLCAyKSBBUyBlcXVhbF90dW5pbmcsCiAgcm91bmQoYXZnKGx0YyAtIHR1bmluZykgRklMVEVSIChXSEVSRSB0YXNrIDw+ICdBbGwnKSwgMikgQVMgZXF1YWxfZ2FwX3BwCkZST00gcGFpcnMKR1JPVVAgQlkgc3RhdAotLSBXaXRoaG9sZCBhIGNvbXBhcmlzb24gd2hlbiBhIHJlcXVpcmVkIHBhaXIgaXMgbWlzc2luZyBvciBpbnZhbGlkLgpIQVZJTkcgY291bnQoKikgPSA3Ck9SREVSIEJZIHN0YXQ7Cg==" download="aggregate.sql">aggregate.sql</a> 下载到上述目录。运行第一行，将后两行的 <code>DATASET_ID</code> 替换为返回的 <code>datasetId</code>，再依次运行。此查询为演示页补充材料，未放入参赛 ZIP。</p>
+      <p>核对日志中的 10 组 <code>AVA verified</code>。完整的 14 次模拟错引使用单独的<a href="https://github.com/cai-56/AVA/blob/checks/paper-citation-audit/audit-checks/README.md">复算脚本和报告</a>。百万条引用数据按说明另行获取。<a href="https://cai-56.github.io/AVA/paper-citation-audit-6df760d.zip">早期研究版</a>单独保留了全文检索与模型评测，相关的 <a href="https://github.com/cai-56/AVA/actions/runs/49464995096">27 项 Python 测试</a>仅对应研究版。</p>
+      <p>正式包已含六项平均的查询，也可<a href="data:text/plain;base64,LS0gQVZBIHNvdXJjZTogYWdlbnQtYmVuY2htYXJrL3NhbXBsZS5jc3YsIER1Y2tEQiBlbmdpbmUuCi0tIEdpdmUgZWFjaCB0YXNrIG9uZSB2b3RlLiBLZWVwIHRoZSBwdWJsaXNoZWQgQWxsIGNvbHVtbiBzZXBhcmF0ZS4KV0lUSCBtZXRob2RzKHN0YXQsIGV4cGVyaW1lbnQsIGJhc2VsaW5lKSBBUyAoCiAgVkFMVUVTICgnYmVzdCcsICdMVEMgKGJlc3Qgb2YgMyknLCAnUmVBY3QtVHVuaW5nIChiZXN0IG9mIDMpJyksCiAgICAgICAgICgnYXZnJywgJ0xUQyAoYXZnKScsICdSZUFjdC1UdW5pbmcgKGF2ZyknKQopLCBzY29yZXMgQVMgKAogIFNFTEVDVCB0YXNrLCByb3dfbGFiZWwsIHRyeV9jYXN0KHN1Y2Nlc3NfcGN0IEFTIERFQ0lNQUwoMTIsIDYpKSBBUyBwY3QKICBGUk9NIGRhdGEKICBXSEVSRSBwYXBlciA9ICd3YW5nJyBBTkQgdGFzayBJTiAoJ0FsbCcsICdQaWNrJywgJ0NsZWFuJywgJ0hlYXQnLCAnQ29vbCcsICdMb29rJywgJ1BpY2sgMicpCiksIHBhaXJzIEFTICgKICBTRUxFQ1Qgc3RhdCwgdGFzaywKICAgIG1heChwY3QpIEZJTFRFUiAoV0hFUkUgcm93X2xhYmVsID0gZXhwZXJpbWVudCkgQVMgbHRjLAogICAgbWF4KHBjdCkgRklMVEVSIChXSEVSRSByb3dfbGFiZWwgPSBiYXNlbGluZSkgQVMgdHVuaW5nCiAgRlJPTSBtZXRob2RzIEpPSU4gc2NvcmVzIE9OIHJvd19sYWJlbCBJTiAoZXhwZXJpbWVudCwgYmFzZWxpbmUpCiAgR1JPVVAgQlkgc3RhdCwgdGFzawogIEhBVklORyBjb3VudCgqKSA9IDIgQU5EIGNvdW50KERJU1RJTkNUIHJvd19sYWJlbCkgPSAyCiAgICAgQU5EIGNvdW50KCopIEZJTFRFUiAoV0hFUkUgcGN0IEJFVFdFRU4gMCBBTkQgMTAwKSA9IDIKKQpTRUxFQ1Qgc3RhdCwKICBtYXgobHRjKSBGSUxURVIgKFdIRVJFIHRhc2sgPSAnQWxsJykgQVMgcmVwb3J0ZWRfbHRjLAogIG1heCh0dW5pbmcpIEZJTFRFUiAoV0hFUkUgdGFzayA9ICdBbGwnKSBBUyByZXBvcnRlZF90dW5pbmcsCiAgbWF4KGx0YyAtIHR1bmluZykgRklMVEVSIChXSEVSRSB0YXNrID0gJ0FsbCcpIEFTIHJlcG9ydGVkX2dhcF9wcCwKICBjb3VudCgqKSBGSUxURVIgKFdIRVJFIHRhc2sgPD4gJ0FsbCcpIEFTIHRhc2tzLAogIHJvdW5kKGF2ZyhsdGMpIEZJTFRFUiAoV0hFUkUgdGFzayA8PiAnQWxsJyksIDIpIEFTIGVxdWFsX2x0YywKICByb3VuZChhdmcodHVuaW5nKSBGSUxURVIgKFdIRVJFIHRhc2sgPD4gJ0FsbCcpLCAyKSBBUyBlcXVhbF90dW5pbmcsCiAgcm91bmQoYXZnKGx0YyAtIHR1bmluZykgRklMVEVSIChXSEVSRSB0YXNrIDw+ICdBbGwnKSwgMikgQVMgZXF1YWxfZ2FwX3BwCkZST00gcGFpcnMKR1JPVVAgQlkgc3RhdAotLSBXaXRoaG9sZCBhIGNvbXBhcmlzb24gd2hlbiBhIHJlcXVpcmVkIHBhaXIgaXMgbWlzc2luZyBvciBpbnZhbGlkLgpIQVZJTkcgY291bnQoKikgPSA3Ck9SREVSIEJZIHN0YXQ7Cg==" download="aggregate.sql">单独下载这条 SQL</a>。若要查看明细，在解压目录运行第一行，将后两行的 <code>DATASET_ID</code> 替换为返回的 <code>datasetId</code>，再依次运行。</p>
       <pre>node .ava-runtime/node_modules/@antv/ava/lib/cli/index.js source agent-benchmark/sample.csv --engine duckdb
-node .ava-runtime/node_modules/@antv/ava/lib/cli/index.js query DATASET_ID --dsl "@aggregate.sql"
+node .ava-runtime/node_modules/@antv/ava/lib/cli/index.js query DATASET_ID --dsl "@queries/07-task-aggregation.sql"
 node .ava-runtime/node_modules/@antv/ava/lib/cli/index.js dispose DATASET_ID</pre>
-      <p><a href="https://cai-56.github.io/AVA/demo.html">打开全部 35 个差值</a> · <a href="https://cai-56.github.io/AVA/demo.html" download="demo.html">另存原版离线演示</a> · <a href="https://github.com/cai-56/AVA/tree/6df760d5b3d17cdc3c7f0f23b2d99d80dd643a30/examples/industry-cases/paper-citation-audit/queries">查看 SQL</a></p>
+      <p><a href="https://cai-56.github.io/AVA/demo.html">打开全部 35 个差值</a> · <a href="https://cai-56.github.io/AVA/demo.html" download="demo.html">另存原版离线演示</a> · <a href="https://github.com/cai-56/AVA/tree/676a7f2af83da2581a507978c84d54962d41d9fe/examples/industry-cases/paper-citation-audit/queries">查看 SQL</a></p>
     </details>
     <details id="credit">
-      <summary>原始数据、署名与使用范围</summary><p>三个互动和补充 SQL 可离线使用。原文、代码仓库、完整案例包和原版热力图需联网。</p>
+      <summary>原始数据、署名与使用范围</summary><p>三个互动和汇总 SQL 可离线使用。原文、代码仓库、完整案例包和原版热力图需联网。</p>
       <p>对照 Yao 等人表 3 两行与 Wang 等人表 1 六行，共提取 56 个单元格，另行计算差值和相对变化并整理为中文图表。模拟错引只更改测试副本。两篇论文均按 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 署名。</p>
       <p>Shunyu Yao、Jeffrey Zhao、Dian Yu、Nan Du、Izhak Shafran、Karthik Narasimhan、Yuan Cao，<a href="https://arxiv.org/abs/2210.03629v3">ReAct: Synergizing Reasoning and Acting in Language Models</a>，arXiv v3。</p>
       <p>Kuan Wang、Yadong Lu、Michael Santacroce、Yeyun Gong、Chao Zhang、Yelong Shen，<a href="https://arxiv.org/abs/2310.01444v3">Adapting LLM Agents with Universal Feedback in Communication</a>，arXiv v3。</p>
@@ -349,7 +349,7 @@ node .ava-runtime/node_modules/@antv/ava/lib/cli/index.js dispose DATASET_ID</pr
       <p>Koert van Ittersum、Brian Wansink（2013），<a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0078224">Extraverted Children Are More Biased by Bowl Sizes than Introverts</a>，PLOS 原文标注 CC BY，未列版本。</p>
       <p>Daina Kosīte、Laura M. König、Katie De-loyde、Ilse Lee、Emily Pechey、Natasha Clarke、Olivia Maynard、Richard W. Morris、Marcus R. Munafò、Theresa M. Marteau、Paul C. Fletcher、Gareth J. Hollands（2019），<a href="https://link.springer.com/article/10.1186/s12966-019-0826-1">Plate size and food consumption: a pre-registered experimental study in a general population sample</a>，<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。</p>
       <p>Aner Tal、Amir Grinstein、Mirella Kleijnen（2023），<a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0288956">Weighing heavy: Heavy serving dishes increase food serving</a>，<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。</p>
-      <p><a href="https://github.com/cai-56/AVA/blob/6df760d5b3d17cdc3c7f0f23b2d99d80dd643a30/examples/industry-cases/paper-citation-audit/DATA_LICENSES.md">随包材料的公开范围、署名和提取说明</a> · <a href="https://github.com/cai-56/AVA/blob/6df760d5b3d17cdc3c7f0f23b2d99d80dd643a30/LICENSE">代码许可</a></p>
+      <p><a href="https://github.com/cai-56/AVA/blob/676a7f2af83da2581a507978c84d54962d41d9fe/examples/industry-cases/paper-citation-audit/DATA_LICENSES.md">随包材料的公开范围、署名和提取说明</a> · <a href="https://github.com/cai-56/AVA/blob/676a7f2af83da2581a507978c84d54962d41d9fe/LICENSE">代码许可</a></p>
     </details>
   </section>
 <details><summary>MIT License</summary><pre>MIT License
@@ -495,7 +495,7 @@ SOFTWARE.
     "reference_entry_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6714429/#CR10",
     "reference_label": "第 10 条参考文献"
   },
-  "revision": "6df760d5b3d17cdc3c7f0f23b2d99d80dd643a30",
+  "revision": "676a7f2af83da2581a507978c84d54962d41d9fe",
   "tasks": {
     "All": {
       "faults": {
@@ -1244,7 +1244,7 @@ function compare(mode) {
   const setting = task === 'All' ? '在 ALFWorld 上' : `在 ALFWorld 的 ${task} 任务上`;
   const change = gap === 0 ? '两者持平' : `相差 ${gap} 个百分点，相对增幅约为 ${relative.toFixed(2)}%`;
   id('sentence').textContent = `据 Wang 等人表 1，${setting}，基于 Llama-7B 微调的 LTC 和 ReAct-Tuning 在三次试验中的${second ? '平均' : '最佳'}成功率分别为 ${ltc}% 和 ${base}%，${change}。`;
-  id('sourceNote').innerHTML = 'Wang 表 1 · ' + link(source + '/queries/08-agent-baseline-comparison.sql', 'AVA 差值查询') + ' · ' + link('https://cai-56.github.io/AVA/demo.html', '全部 35 个差值');
+  id('sourceNote').innerHTML = 'Wang 表 1 · ' + link(source + '/queries/06-agent-baseline-comparison.sql', 'AVA 差值查询') + ' · ' + link('https://cai-56.github.io/AVA/demo.html', '全部 35 个差值');
 }
 
 function misquote(mode) {
@@ -1279,7 +1279,7 @@ function misquote(mode) {
   };
   id('caption').textContent = '核查记录';
   id('sentence').textContent = `${task} 的 ReAct ${stat}在原表中为 ${trial.source}%。${changed ? `将测试副本改成 ${trial.quote}% 后，AVA 标出这处差异，暂停计算依赖它的 ${invalid} 个差值。` : `转载副本已恢复为 ${trial.source}%，相应差值可以重新计算。`}真实论文中的 14 处转载值均与原表相符。`;
-  id('sourceNote').innerHTML = '回放 14 次独立测试 · ' + link(source + '/queries/07-agent-baseline-source.sql', '来源查询') + ' · ' + link(source + '/queries/08-agent-baseline-comparison.sql', '差值查询');
+  id('sourceNote').innerHTML = '回放 14 次独立测试 · ' + link(source + '/queries/05-agent-baseline-source.sql', '来源查询') + ' · ' + link(source + '/queries/06-agent-baseline-comparison.sql', '差值查询');
 }
 
 function showIdentifiers() {

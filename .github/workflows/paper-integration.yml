@@ -1,0 +1,87 @@
+name: AVA repository checks
+run-name: "PR 1142 | repository @ 676a7f2"
+on:
+  push:
+    branches: [checks/paper-citation-audit]
+permissions:
+  contents: read
+env:
+  SOURCE_SHA: 676a7f2af83da2581a507978c84d54962d41d9fe
+
+jobs:
+  test-and-build:
+    if: github.repository == 'cai-56/AVA'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [20.x, 22.x]
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+      - name: Verify source revision
+        shell: bash
+        run: test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          package-manager-cache: false
+          node-version: ${{ matrix.node-version }}
+
+      - name: Install dependencies
+        run: npm install --legacy-peer-deps
+
+      - name: Run tests
+        run: npm test
+        env:
+          OPENAI_API_KEY: ''
+
+      - name: Build
+        run: npm run build
+
+      - name: Load package entry points in Node
+        run: |
+          node --input-type=module -e "const { sourceInputSchema } = await import('@antv/ava'); sourceInputSchema.parse({ type: 'json', options: { data: [] } })"
+          node -e "require('@antv/ava').sourceInputSchema.parse({ type: 'json', options: { data: [] } })"
+          node --input-type=module -e "const { sourceInputSchema } = await import('@antv/ava/browser'); sourceInputSchema.parse({ type: 'json', options: { data: [] } })"
+          node -e "require('@antv/ava/browser').sourceInputSchema.parse({ type: 'json', options: { data: [] } })"
+
+  windows-cli-session:
+    if: github.repository == 'cai-56/AVA'
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+      - name: Verify source revision
+        shell: bash
+        run: test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          package-manager-cache: false
+          node-version: 22.x
+      - run: npm install --legacy-peer-deps
+      - run: npm run build:cjs
+      - name: Smoke test a dataset session
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $cli = './lib/cli/index.js'
+          $csv = Join-Path $env:RUNNER_TEMP 'ava-smoke.csv'
+          @('amount', '42') | Set-Content -Encoding utf8 $csv
+          $id = (node $cli source $csv | ConvertFrom-Json).datasetId
+          if (!$id) { throw 'Missing datasetId' }
+          try {
+            $result = node $cli query $id --dsl 'SELECT amount FROM data' | ConvertFrom-Json
+            if ($result.data[0].amount -ne 42) { throw 'Unexpected query result' }
+          } finally {
+            node $cli dispose $id | Out-Null
+          }
