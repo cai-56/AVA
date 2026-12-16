@@ -1,5 +1,5 @@
-name: AVA repository checks
-run-name: "PR 1142 | repository @ 676a7f2"
+name: AVA integration checks
+run-name: "PR 1142 | base 0793dfd + case 676a7f2"
 on:
   push:
     branches: [checks/paper-citation-audit]
@@ -7,6 +7,9 @@ permissions:
   contents: read
 env:
   SOURCE_SHA: 676a7f2af83da2581a507978c84d54962d41d9fe
+  BASE_SHA: 0793dfdff5123b6f9fd1df7b7aa2776d7337218c
+  TEST_MERGE: f14ae68a6f47596b0c9cee01cc6ab7c941208e63
+  CASE_DIR: examples/industry-cases/paper-citation-audit
 
 jobs:
   test-and-build:
@@ -22,11 +25,22 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ env.SOURCE_SHA }}
+          repository: antvis/AVA
+          ref: ${{ env.TEST_MERGE }}
+          fetch-depth: 2
           persist-credentials: false
-      - name: Verify source revision
+      - name: Check the target branch, submission and scope of the proposed merge
         shell: bash
-        run: test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$TEST_MERGE"
+          test "$(git rev-parse 'HEAD^1')" = "$BASE_SHA"
+          test "$(git rev-parse 'HEAD^2')" = "$SOURCE_SHA"
+          git show -s --format='Merge %H%nParents %P'
+          git diff --exit-code "$SOURCE_SHA" HEAD -- "$CASE_DIR"
+          git diff --exit-code "$BASE_SHA" HEAD -- . ":(exclude)$CASE_DIR/**"
+          test "$(git diff --name-only "$BASE_SHA" HEAD -- "$CASE_DIR" | wc -l)" -eq 28
+          git diff --shortstat "$BASE_SHA" HEAD
 
       - name: Setup Node.js ${{ matrix.node-version }}
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -51,6 +65,16 @@ jobs:
           node -e "require('@antv/ava').sourceInputSchema.parse({ type: 'json', options: { data: [] } })"
           node --input-type=module -e "const { sourceInputSchema } = await import('@antv/ava/browser'); sourceInputSchema.parse({ type: 'json', options: { data: [] } })"
           node -e "require('@antv/ava/browser').sourceInputSchema.parse({ type: 'json', options: { data: [] } })"
+      - name: Run all ten case checks with the CLI built from the merge
+        if: matrix.node-version == '22.x'
+        shell: bash
+        run: |
+          set -euo pipefail
+          log=$(mktemp)
+          node "$CASE_DIR/verify.mjs" --ava-cli ./lib/cli/index.js | tee "$log"
+          test "$(grep -c '^AVA verified ' "$log")" -eq 10
+          grep -q '^Independent checks passed\.' "$log"
+          git diff --exit-code HEAD -- "$CASE_DIR"
 
   windows-cli-session:
     if: github.repository == 'cai-56/AVA'
@@ -59,11 +83,22 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ env.SOURCE_SHA }}
+          repository: antvis/AVA
+          ref: ${{ env.TEST_MERGE }}
+          fetch-depth: 2
           persist-credentials: false
-      - name: Verify source revision
+      - name: Check the target branch, submission and scope of the proposed merge
         shell: bash
-        run: test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$TEST_MERGE"
+          test "$(git rev-parse 'HEAD^1')" = "$BASE_SHA"
+          test "$(git rev-parse 'HEAD^2')" = "$SOURCE_SHA"
+          git show -s --format='Merge %H%nParents %P'
+          git diff --exit-code "$SOURCE_SHA" HEAD -- "$CASE_DIR"
+          git diff --exit-code "$BASE_SHA" HEAD -- . ":(exclude)$CASE_DIR/**"
+          test "$(git diff --name-only "$BASE_SHA" HEAD -- "$CASE_DIR" | wc -l)" -eq 28
+          git diff --shortstat "$BASE_SHA" HEAD
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           package-manager-cache: false
@@ -85,3 +120,12 @@ jobs:
           } finally {
             node $cli dispose $id | Out-Null
           }
+      - name: Run all ten case checks with the CLI built from the merge
+        shell: bash
+        run: |
+          set -euo pipefail
+          log=$(mktemp)
+          node "$CASE_DIR/verify.mjs" --ava-cli ./lib/cli/index.js | tee "$log"
+          test "$(grep -c '^AVA verified ' "$log")" -eq 10
+          grep -q '^Independent checks passed\.' "$log"
+          git diff --exit-code HEAD -- "$CASE_DIR"
